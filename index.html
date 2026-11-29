@@ -3,28 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f4f0" />
-    <meta name="description" content="잠깨는 휴대폰 전면 카메라로 공부 중 졸음을 확인해 알려 주고, 공부 시간을 기록하는 Android 앱이에요. 카메라 영상은 휴대폰 밖으로 나가지 않아요." />
-    <meta property="og:title" content="잠깨 — 공부 중 졸음 감지와 공부 기록" />
-    <meta property="og:description" content="전면 카메라로 졸음을 확인해 알려 주고, 공부 시간을 기록해요. 영상은 휴대폰 안에서만 분석해요." />
+    <meta name="theme-color" content="#050706" />
+    <meta name="description" content="LIVE.는 휴대폰 카메라로 얼굴·손·신체 움직임을 기기 안에서 실시간으로 추적하고, 손동작으로 화면 속 3D 인터페이스를 조작하는 Android 앱이에요." />
+    <meta property="og:title" content="LIVE. — 실시간 얼굴·손·신체 추적과 제스처 인터페이스" />
+    <meta property="og:description" content="카메라 영상은 기기 안에서만 분석하고 저장·전송하지 않아요." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
-    <link rel="icon" href="images/jamkke-icon.svg" type="image/svg+xml" />
-    <title>잠깨 — 공부 중 졸음 감지와 공부 기록</title>
-    <link rel="canonical" href="https://www.csrift.xyz/" />
     <meta property="og:url" content="https://www.csrift.xyz/" />
-    <link rel="stylesheet" href="assets/jamkke.css" />
+    <link rel="canonical" href="https://www.csrift.xyz/" />
+    <link rel="icon" href="images/live-icon.svg" type="image/svg+xml" />
+    <title>LIVE. — 실시간 얼굴·손·신체 추적</title>
+    <link rel="stylesheet" href="assets/live.css" />
   </head>
   <body>
     <header class="site-header" id="site-header">
-      <a class="brand" href="#top" aria-label="잠깨 홈">
-        <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 108 108" aria-hidden="true"><path d="M22 54 Q54 22 86 54 Q54 86 22 54 Z" fill="none" stroke="#F5F4F0" stroke-width="8" stroke-linejoin="round"/><circle cx="54" cy="54" r="10" fill="#F5F4F0"/></svg></span>
-        <span>잠깨<small>by CSRIFT</small></span>
-      </a>
+      <a class="brand" href="#top" aria-label="LIVE. 홈"><span class="lamp" aria-hidden="true"></span>LIVE.<small>by CSRIFT</small></a>
       <nav class="nav" id="main-nav" aria-label="주요 메뉴">
         <a href="#features">기능</a>
+        <a href="#gestures">제스처</a>
         <a href="#privacy">카메라와 개인정보</a>
-        <a href="#how">사용 방법</a>
         <a href="#faq">자주 묻는 질문</a>
       </nav>
       <button class="menu-toggle" type="button" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-nav">
@@ -33,133 +30,109 @@
     </header>
 
     <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" aria-labelledby="welcome">
+        <div class="hero-grid" aria-hidden="true"></div>
         <div class="wrap">
-          <div>
-            <p class="kicker">Android 앱</p>
-            <h1 id="hero-title">공부하다 졸면,<br />잠깨가 알려줘요.</h1>
-            <p class="lead">휴대폰을 세워 두고 공부하면 전면 카메라로 눈 상태를 확인해요. 눈을 5초 넘게 감고 있으면 알려 주고, 공부한 시간은 날짜별로 기록해요.</p>
-            <div class="hero-actions">
-              <a class="btn btn-ink" href="#how">사용 방법 보기</a>
-              <span class="badge"><i class="dot" aria-hidden="true"></i>Google Play 출시를 준비하고 있어요</span>
-            </div>
-          </div>
-          <div class="phone" role="img" aria-label="잠깨 공부 타이머 화면 예시 그림">
-            <div class="screen">
-              <div class="screen-top">공부 타이머 <span><i class="dot" aria-hidden="true"></i>공부 중</span></div>
-              <div class="timer">00:35:24</div>
-              <div class="screen-msg">화면을 꺼도 시간은 정확하게 흘러요.</div>
-              <div class="cam">
-                <span class="cam-tag"><i></i>카메라 사용 중</span>
-                <svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#2f7d57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 34 L8 28 A20 20 0 0 1 28 8 L34 8"/><path d="M66 8 L72 8 A20 20 0 0 1 92 28 L92 34"/>
-                  <path d="M92 66 L92 72 A20 20 0 0 1 72 92 L66 92"/><path d="M34 92 L28 92 A20 20 0 0 1 8 72 L8 66"/>
-                  <path d="M37 39 L37 47"/><path d="M63 39 L63 47"/><path d="M50 41 L50 54 L46.5 54"/><path d="M38 63 Q50 71 62 63"/>
-                </svg>
-              </div>
-              <div class="screen-btns"><span class="o">일시정지</span><span class="f">종료</span></div>
-            </div>
+          <canvas id="earth" role="img" aria-label="천천히 회전하는 코드로 된 디지털 지구"></canvas>
+          <h1 class="welcome" id="welcome"><span id="welcome-text" aria-hidden="true"></span><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">WELCOME TO LIVE.</span><span class="lamp" aria-hidden="true"></span></h1>
+          <p class="lead">카메라로 얼굴·손·신체 움직임을 실시간으로 추적하고, 손동작으로 화면 속 3D 인터페이스를 열고 고르고 키워요. 모든 분석은 휴대폰 안에서만 이뤄져요.</p>
+          <div class="hero-actions">
+            <a class="btn btn-term" href="#features">기능 보기</a>
+            <span class="badge"><span class="lamp blink" aria-hidden="true"></span>Android · Google Play 출시를 준비하고 있어요</span>
           </div>
         </div>
       </section>
 
-      <section class="features" id="features" aria-labelledby="features-title">
+      <section class="band" id="features" aria-labelledby="features-title">
         <div class="wrap">
-          <p class="kicker">기능</p>
-          <h2 id="features-title">졸음 확인과 공부 기록을 한 앱에서</h2>
-          <div class="feature-list">
-            <article class="feature">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d1c1a" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12 Q12 3.5 21.5 12 Q12 20.5 2.5 12 Z"/><circle cx="12" cy="12" r="2.8" fill="#1d1c1a"/></svg>
-              <h3>졸음 감지</h3>
-              <p>두 눈을 5초 넘게 감고 있으면 화면으로 알려요. 깜빡임이나 한쪽 눈만 감는 건 졸음으로 보지 않아요.</p>
-              <ul>
-                <li>횟수 제한 없이, 계속 감으면 5초마다 다시</li>
-                <li>공부 앱을 쓰는 동안에도 뒤에서 계속 확인</li>
-                <li>휴대폰·태블릿, 가로·세로 화면 지원</li>
-              </ul>
+          <p class="kicker">// REAL-TIME TRACKING</p>
+          <h2 id="features-title">얼굴 · 손 · 신체를 동시에</h2>
+          <div class="cols">
+            <article class="col">
+              <h3>FACE</h3>
+              <p>얼굴 위치와 윤곽, 눈·코·입술 주변 랜드마크를 찾고 머리 방향을 추정해요.</p>
+              <ul><li>얇은 초록 추적 프레임</li><li>위치·움직임 추적에만 사용(신원 확인 안 함)</li></ul>
             </article>
-            <article class="feature">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d1c1a" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.8"/><path d="M10 3h4M12 3v2.7M12 13.5V9.5"/></svg>
-              <h3>공부 타이머</h3>
-              <p>시작·일시정지·재개·종료로 실제 공부한 시간만 재요. 쉬는 시간은 빼고, 화면을 꺼도 시간이 정확해요.</p>
-              <ul>
-                <li>졸음 감지와 함께 켜고 끌 수 있어요</li>
-                <li>카메라를 못 써도 타이머는 그대로</li>
-                <li>앱이 꺼졌던 시간은 공부 시간에 넣지 않아요</li>
-              </ul>
+            <article class="col">
+              <h3>HAND</h3>
+              <p>양손을 구분하고 손가락 관절 21개를 추적해요. 손가락을 폈는지, 엄지와 검지를 붙였는지 알아내요.</p>
+              <ul><li>검지 끝을 따라가는 가상 포인터</li><li>손바닥 방향 · 이동 방향</li></ul>
             </article>
-            <article class="feature">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d1c1a" stroke-linecap="round" aria-hidden="true"><path stroke-width="1.8" d="M4 20h16"/><path stroke-width="2.6" d="M7.5 16.5V11M12 16.5V5M16.5 16.5V8.5"/></svg>
-              <h3>집중 리포트</h3>
-              <p>오늘 공부한 시간과 세션 수, 최근 7일 그래프, 날짜별 상세 기록을 보여줘요.</p>
-              <ul>
-                <li>세션별 시간·일시정지·졸음 횟수</li>
-                <li>자정을 넘긴 공부도 날짜별로 정확히</li>
-                <li>기록은 휴대폰 안에만 저장</li>
-              </ul>
+            <article class="col">
+              <h3>BODY</h3>
+              <p>어깨·팔꿈치·손목과 몸통 방향을 찾아 관절 연결선으로 보여줘요.</p>
+              <ul><li>보이는 관절만 그려요</li><li>성능에 맞춰 분석 주기를 자동 조절</li></ul>
             </article>
           </div>
         </div>
       </section>
 
-      <section id="privacy" aria-labelledby="privacy-title">
-        <div class="wrap privacy-grid">
+      <section id="gestures" aria-labelledby="gestures-title">
+        <div class="wrap">
+          <p class="kicker">// GESTURE CONTROL · 3D SPACE</p>
+          <h2 id="gestures-title">손동작이 곧 인터페이스</h2>
+          <p class="lead">동작을 잠깐 유지해야 명령으로 인식하고, 같은 명령은 짧은 시간 안에 반복 실행하지 않아요. GESTURE LAB에서 하나씩 연습할 수 있어요.</p>
+          <table class="gtable">
+            <thead><tr><th>제스처</th><th>기능</th><th>코드</th></tr></thead>
+            <tbody>
+              <tr><td>손바닥 펼치기</td><td>원형 메뉴 열기</td><td>OPEN</td></tr>
+              <tr><td>엄지와 검지 붙이기</td><td>선택 · 클릭</td><td>PINCH</td></tr>
+              <tr><td>손가락으로 가리키기</td><td>가상 포인터 이동</td><td>POINT</td></tr>
+              <tr><td>손바닥 좌우 이동</td><td>메뉴 회전 · 화면 전환</td><td>SWIPE</td></tr>
+              <tr><td>주먹 쥐기</td><td>열린 메뉴 · 창 닫기</td><td>FIST</td></tr>
+              <tr><td>양손 벌리기 / 모으기</td><td>3D 오브젝트 확대 / 축소</td><td>SPREAD</td></tr>
+            </tbody>
+          </table>
+          <p class="lead" style="font-size:14px">휴대폰·태블릿 화면 위의 카메라 화면과 3D 인터페이스를 합친 체험이에요. VR 헤드셋과 연결되는 기능은 아니에요.</p>
+        </div>
+      </section>
+
+      <section class="band" id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap two">
           <div>
-            <p class="kicker">카메라와 개인정보</p>
-            <h2 id="privacy-title">영상은 휴대폰 밖으로<br />나가지 않아요.</h2>
-            <p class="lead">카메라는 눈을 뜨고 있는지 계산하는 데에만 쓰고, 계산이 끝난 영상은 바로 버려요.</p>
+            <p class="kicker">// PRIVACY</p>
+            <h2 id="privacy-title">영상은 휴대폰 밖으로 나가지 않아요</h2>
+            <p class="lead">카메라는 랜드마크(점의 위치)를 계산하는 데만 쓰고, 계산이 끝난 영상은 바로 버려요.</p>
             <a class="text-link" href="privacy.html">개인정보 처리방침 전체 보기 →</a>
           </div>
           <ul class="facts">
-            <li>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7d57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-              <div><b>사용자가 시작할 때만 카메라가 켜져요</b><span>감지를 종료하거나 앱을 벗어나면 꺼지고, 켜져 있는 동안은 화면에 항상 표시해요.</span></div>
-            </li>
-            <li>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7d57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-              <div><b>저장·전송·얼굴 식별을 하지 않아요</b><span>Google ML Kit가 기기 안에서 눈 뜬 정도만 계산해요.</span></div>
-            </li>
-            <li>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7d57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-              <div><b>인터넷은 Google 로그인에만 써요</b><span>공부 기록과 고른 앱 목록은 서버로 보내지 않고 휴대폰 안에만 저장해요.</span></div>
-            </li>
+            <li><i>01</i><div><b>추적 화면에서 직접 시작할 때만 카메라가 켜져요</b><span>화면을 떠나거나 추적을 끄면 바로 꺼지고, 켜져 있는 동안 화면에 항상 표시돼요.</span></div></li>
+            <li><i>02</i><div><b>저장 · 전송 · 신원 확인을 하지 않아요</b><span>Google MediaPipe가 기기 안에서 얼굴·손·신체의 점 위치만 계산해요.</span></div></li>
+            <li><i>03</i><div><b>인터넷은 Google 로그인에만 써요</b><span>설정과 최근 사용 기록은 휴대폰 안에만 저장해요.</span></div></li>
           </ul>
-        </div>
-      </section>
-
-      <section class="features" id="how" aria-labelledby="how-title">
-        <div class="wrap">
-          <p class="kicker">사용 방법</p>
-          <h2 id="how-title">세워 두고, 확인하고, 시작해요</h2>
-          <ol class="steps">
-            <li><b>휴대폰을 눈높이 근처에 세워 두세요</b><span>책을 내려다보는 각도에서는 눈이 감긴 것처럼 보일 수 있어요.</span></li>
-            <li><b>얼굴이 잘 보이는지 확인해요</b><span>밝은 곳에서 얼굴 전체가 화면에 들어오면 바로 통과해요.</span></li>
-            <li><b>공부 타이머를 시작해요</b><span>졸음 감지를 함께 켜 두면 공부하는 동안 눈 상태를 확인해요.</span></li>
-            <li><b>마치면 리포트에서 확인해요</b><span>오늘과 최근 7일 기록, 날짜별 상세를 볼 수 있어요.</span></li>
-          </ol>
         </div>
       </section>
 
       <section id="faq" aria-labelledby="faq-title">
         <div class="wrap faq">
-          <p class="kicker">자주 묻는 질문</p>
+          <p class="kicker">// FAQ</p>
           <h2 id="faq-title">궁금한 점</h2>
-          <details><summary>태블릿에서도 쓸 수 있나요?</summary><p>네. 전면 카메라가 있는 Android 휴대폰과 태블릿에서 가로·세로 화면 모두 쓸 수 있어요.</p></details>
-          <details><summary>졸음 감지가 항상 정확한가요?</summary><p>조명이 어둡거나 얼굴이 가려지면 눈 상태를 확인할 수 없어요. 결과는 환경에 따라 정확하지 않을 수 있으니, 알림만 믿고 필요한 휴식이나 수면을 미루지 말아 주세요.</p></details>
-          <details><summary>공부 기록은 어디에 저장되나요?</summary><p>휴대폰 안에만 저장해요. 서버로 보내지 않으며, 계정을 삭제하거나 앱을 지우면 함께 지워져요.</p></details>
-          <details><summary>계정은 어떻게 삭제하나요?</summary><p>앱의 설정 &gt; 계정 &gt; 계정 삭제에서 바로 삭제할 수 있어요. 자세한 방법은 <a href="delete-account.html">계정 삭제 안내</a>에 있어요.</p></details>
+          <details><summary>어떤 기기에서 쓸 수 있나요?</summary><p>카메라가 있는 Android 8.0 이상 휴대폰과 태블릿에서 쓸 수 있어요. 오래된 기기는 효과를 줄여서 가볍게 보여줘요.</p></details>
+          <details><summary>인식이 항상 정확한가요?</summary><p>조명·카메라 각도·거리에 따라 달라질 수 있어요. 밝은 곳에서 손과 얼굴이 화면에 잘 들어오게 해 주세요.</p></details>
+          <details><summary>얼굴로 저를 알아보나요?</summary><p>아니요. 얼굴은 위치와 방향, 움직임을 추적하는 데만 써요. 신원 확인이나 감정 판정은 하지 않아요.</p></details>
+          <details><summary>계정은 어떻게 삭제하나요?</summary><p>앱의 SETTINGS &gt; ACCOUNT &gt; 계정 삭제에서 바로 삭제할 수 있어요. 자세한 방법은 <a href="delete-account.html">계정 삭제 안내</a>에 있어요.</p></details>
           <details><summary>누가 이용할 수 있나요?</summary><p>만 14세 이상만 이용할 수 있어요.</p></details>
         </div>
       </section>
 
-      <section style="padding-top: 0" aria-label="문의">
+      <section class="band" id="oss" aria-labelledby="oss-title">
+        <div class="wrap">
+          <p class="kicker">// OPEN SOURCE</p>
+          <h2 id="oss-title">오픈소스 고지</h2>
+          <ul class="oss">
+            <li>Google MediaPipe Tasks Vision 및 얼굴·손·신체 랜드마크 모델 — Apache License 2.0</li>
+            <li>AndroidX(Jetpack Compose, CameraX 등) — Apache License 2.0</li>
+            <li>SmoothUI unlock-face-id(3D SPACE 입장 확인 모션) — MIT License</li>
+            <li>DesignBookmark Rubber Dock · Loading Success(하단 메뉴·시작 버튼 모션) — 원본 사용 조건을 따라요</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-label="문의">
         <div class="wrap">
           <div class="contact">
-            <div>
-              <h2 style="font-size: 1.5rem">문의</h2>
-              <p>잠깨는 연서준(CSRIFT)이 만들고 운영해요. 오류나 제안은 메일로 보내 주세요.</p>
-            </div>
-            <a class="btn" href="mailto:yydh7707@gmail.com">yydh7707@gmail.com</a>
+            <div><h2 style="font-size:1.4rem">문의</h2><p>LIVE.는 연서준(CSRIFT)이 만들고 운영해요. 오류나 제안은 메일로 보내 주세요.</p></div>
+            <a class="btn btn-line" href="mailto:yydh7707@gmail.com">yydh7707@gmail.com</a>
           </div>
         </div>
       </section>
@@ -182,16 +155,91 @@
         var nav = document.getElementById('main-nav');
         var btn = document.getElementById('menu-toggle');
         function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-        function setOpen(open) {
-          nav.classList.toggle('is-open', open);
-          btn.setAttribute('aria-expanded', String(open));
-          btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-        }
+        window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+        function setOpen(o) { nav.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', String(o)); btn.setAttribute('aria-label', o ? '메뉴 닫기' : '메뉴 열기'); }
         btn.addEventListener('click', function () { setOpen(!nav.classList.contains('is-open')); });
         nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // WELCOME TO LIVE. — 글자가 코드에서 제자리를 찾아 조립돼요
+        var target = 'WELCOME TO LIVE.', pool = '01ABCDEF#$%&*<>/{}[]', el = document.getElementById('welcome-text');
+        if (reduce) { el.textContent = target; } else {
+          var settled = 0;
+          var iv = setInterval(function () {
+            var s = '';
+            for (var i = 0; i < target.length; i++) {
+              var c = target[i];
+              s += (i < settled || c === ' ') ? c : (i < settled + 4 ? pool[Math.floor(Math.random() * pool.length)] : ' ');
+            }
+            el.textContent = s;
+          }, 40);
+          var adv = setInterval(function () { settled++; if (settled > target.length) { clearInterval(iv); clearInterval(adv); el.textContent = target; } }, 60);
+        }
+
+        // 코드로 된 디지털 지구(앱 홈 화면과 같은 계산)
+        var LAND = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/3///AAAAAAAAAAAAAAAAAAAAAAAAAA////+AAAAAAAAAAAAAAAAAAAAAAH/gC////4AAAAAAAAA8AAAAAAAAAAAH///gB///gAAAAAAAA/+AAAAAAAAAAA///+AD//+AAAAAAAf///4AAAAAAAAAAAAAPgP//wAAAAAAH//////4AAAAf//4AAD/wf/+AAAf4AD/////////8AH/////4P/h/8AAAH/////////////wA//////gf+D/A/AA//////////////AB/////+A4AHwD4AP/////////////4AH/////8B4APAAAD/////////////+AAP/////wH+AAAAAP/////////////gAA/AH///gf8AAAAYH//////////wHwAABAAP///7/wAAADw///////////AOAAAAAAP/////wAAAfn//////////4AwAAAAAAf/////AAAB////////////wCAAAAAAB/////8AAAAf///////////AAAAAAAAD/////gAAAD///////////8AAAAAAAAP////4AAAAH///////////uAAAAAAAA////+AAAAD///////////84AAAAAAAD////gAAAAfgz/////////CAAAAAAAAP///8AAAAB+Av////////8IAAAAAAAAf///gAAAAHzgX///////5hgAAAAAAAB///+AAAAAP/AH///////G+AAAAAAAAD///wAAAAA/8AH//////+HAAAAAAAAAD//8AAAAAH///f//////4QAAAAAAAAAH//wAAAAAf//////////gAAAAAAAAAAf+BgAAAAD//////////+AAAAAAAAAAA/wEAAAAAf//////////4AAAAAAAAAAB/AAAAAAD/////+D///+gAAAAAAAAAAB8bwAAAAP/////8H///AAAAAAAAAAAAD7g8AAAB////7/gP4fwAAAAAAAAAAAAD+AAAAAH/////8A/B/AwAAAAAAAAAAAD8AAAAAf////fAB4B8DAAAAAAAAAAAAD4AAAAA/////wAHgH4OAAAAAAAAAAAABgwAAAB/////wAOAfg4AAAAAAAAAAAADv4AAAH/////AA4BIDgAAAAAAAAAAAAH/8AAAP////4ABgGAHAAAAAAAAAAAAAH/8AAAP////gAABMCAAAAAAAAAAAAAAf/4AAAAP//8AAADwcAAAAAAAAAAAAAD//gAAAA///AAAAGHyAAAAAAAAAAAAAP//gAAAD//4AAAAMfwAAAAAAAAAAAAA///wAAAH//gAAAAZ7DwAAAAAAAAAAAD///wAAAP/8AAAABgIH4AAAAAAAAAAAP///gAAA//wAAAAB4APwAAAAAAAAAAA///+AAAD//gAAAAAAAfgAAAAAAAAAAB///wAAAP/+AAAAAAAAAAAAAAAAAAAAD///AAAA//4gAAAAAB5AAAAAAAAAAAAP//4AAAD//mAAAAAAfuAAAAAAAAAAAAP//gAAAP/88AAAAAH/4AAAAAAAAAAAAf/+AAAA//jgAAAAA//wAAAAAAAAAAAB//wAAAD/8OAAAAAH//gAAAAAAAAAAAP/+AAAAH/w4AAAAB///AAAAAAAAAAAA//wAAAAf/DAAAAAH//+AAAAAAAAAAAD/+AAAAB/4AAAAAAf//4AAAAAAAAAAAP/wAAAAD/gAAAAAB///gAAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAAD/4AAAAAfAAAAAAAf//4AAAAAAAAAAAP/AAAAAB4AAAAAAA8H/ACAAAAAAAAAA/wAAAAAAAAAAAAAAAH8AOAAAAAAAAAH/AAAAAAAAAAAAAAAAPAAYAAAAAAAAAfgAAAAAAAAAAAAAAAAEADAAAAAAAAAB8AAAAAAAAAAAAAAAAAwAYAAAAAAAAAHwAAAAAAAAAAAAAAAAAADAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAQAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAA//////wAAAAAAAAAAAAA+AAAAAAAf///////////8AAAAAAAAD/4AAAB///////////////wAAAAAAP///+AAH////////////////AAAAH/////////////////////////8AD////////////////////////////w//////////////////////////////D/////////////////////////////8P/////////////////////////////w//////////////////////////////D/////////////////////////////8P/////////////////////////////w';
+        var bits = atob(LAND), W = 180, H = 90, RB = 23;
+        function isLand(la, lo) {
+          var i = Math.min(W - 1, Math.max(0, Math.floor((lo + 180) / 360 * W)));
+          var j = Math.min(H - 1, Math.max(0, Math.floor((90 - la) / 180 * H)));
+          return (bits.charCodeAt(j * RB + (i >> 3)) >> (7 - (i & 7))) & 1;
+        }
+        var N = 3400, P = [], g = Math.PI * (3 - Math.sqrt(5));
+        for (var i = 0; i < N; i++) {
+          var y = 1 - (i + .5) / N * 2, r = Math.sqrt(1 - y * y), th = g * i, x = Math.cos(th) * r, z = Math.sin(th) * r;
+          var la = Math.asin(y) * 180 / Math.PI, lo = Math.atan2(x, z) * 180 / Math.PI;
+          P.push([x, y, z, isLand(la, lo), i]);
+        }
+        function sph(la, lo) { var a = la * Math.PI / 180, o = lo * Math.PI / 180; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; }
+        var C = [[37.57,126.98],[35.68,139.69],[1.35,103.82],[-33.87,151.21],[19.08,72.88],[25.2,55.27],[55.76,37.62],[51.51,-0.13],[6.52,3.38],[30.04,31.24],[40.71,-74],[37.77,-122.42],[19.43,-99.13],[-23.55,-46.63],[-26.2,28.05],[64.15,-21.94]].map(function (c) { return sph(c[0], c[1]); });
+        var R = [[0,1],[0,2],[2,3],[2,4],[4,5],[5,6],[6,7],[7,10],[10,11],[11,1],[10,13],[13,8],[8,9],[9,5],[14,9],[12,10],[7,15],[15,10],[3,1]];
+        var ARCS = R.map(function (pr) {
+          var p = C[pr[0]], q = C[pr[1]], d = Math.max(-1, Math.min(1, p[0]*q[0] + p[1]*q[1] + p[2]*q[2])), om = Math.acos(d), pts = [];
+          for (var k = 0; k <= 24; k++) { var s = k / 24, k1 = Math.sin((1 - s) * om) / Math.sin(om), k2 = Math.sin(s * om) / Math.sin(om), h = 1 + .16 * om * Math.sin(Math.PI * s);
+            pts.push([(p[0]*k1 + q[0]*k2) * h, (p[1]*k1 + q[1]*k2) * h, (p[2]*k1 + q[2]*k2) * h]); }
+          return pts;
+        });
+        var cv = document.getElementById('earth'), ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), drag = 0, t0 = performance.now(), visible = true;
+        function size() { var b = cv.getBoundingClientRect(); cv.width = b.width * dpr; cv.height = b.height * dpr; }
+        size(); window.addEventListener('resize', size);
+        var down = null;
+        cv.addEventListener('pointerdown', function (e) { down = e.clientX; cv.setPointerCapture(e.pointerId); });
+        cv.addEventListener('pointermove', function (e) { if (down !== null) { drag += (e.clientX - down) / cv.clientWidth * 3; down = e.clientX; } });
+        cv.addEventListener('pointerup', function () { down = null; });
+        new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(cv);
+        function frame(now) {
+          requestAnimationFrame(frame);
+          if (!visible) return;
+          var t = reduce ? 0 : (now - t0) / 1000, w = cv.width, h = cv.height;
+          var yaw = (reduce ? .6 : t * .16) + drag, pitch = .38, D = 4, rad = Math.min(w, h) * .40, f = rad * (D - 1), hz = 1 / D, cx = w / 2, cy = h / 2;
+          var cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+          function pr(x, y, z) { var x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, s = f / (D - z2); return [cx + x1 * s, cy - y2 * s, z2]; }
+          ctx.clearRect(0, 0, w, h);
+          var sr = f / Math.sqrt(D * D - 1);
+          ctx.fillStyle = '#030604'; ctx.beginPath(); ctx.arc(cx, cy, sr, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(60,240,138,.16)'; ctx.lineWidth = dpr; ctx.stroke();
+          ctx.strokeStyle = 'rgba(60,240,138,.10)';
+          function ring(fn) { var prev = null; ctx.beginPath(); for (var k = 0; k <= 64; k++) { var a = -180 + 360 * k / 64, v = fn(a), q = pr(v[0], v[1], v[2]); if (q[2] > hz) { if (prev) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); prev = q; } else prev = null; } ctx.stroke(); }
+          for (var la2 = -60; la2 <= 60; la2 += 30) (function (L) { ring(function (a) { return sph(L, a); }); })(la2);
+          for (var lo2 = -180; lo2 < 180; lo2 += 30) (function (Lo) { ring(function (a) { return sph(a / 2, Lo); }); })(lo2);
+          for (var i = 0; i < P.length; i++) {
+            var p = P[i], q = pr(p[0], p[1], p[2]); if (q[2] < hz) continue;
+            if (p[3]) { ctx.fillStyle = q[2] > .45 ? 'rgba(60,240,138,.78)' : 'rgba(60,240,138,.38)'; ctx.fillRect(q[0] - .9 * dpr, q[1] - .9 * dpr, 1.8 * dpr, 1.8 * dpr); }
+            else if (p[4] % 4 === 0) { ctx.fillStyle = 'rgba(60,240,138,.10)'; ctx.fillRect(q[0] - .6 * dpr, q[1] - .6 * dpr, 1.2 * dpr, 1.2 * dpr); }
+          }
+          ctx.strokeStyle = 'rgba(60,240,138,.30)';
+          ARCS.forEach(function (arc, ai) {
+            var prev = null; ctx.beginPath();
+            arc.forEach(function (v) { var q = pr(v[0], v[1], v[2]); if (q[2] > hz * .6) { if (prev) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); prev = q; } else prev = null; });
+            ctx.stroke();
+            if (!reduce) { var ph = (t * .22 + ai * .173) % 1, v = arc[Math.floor(ph * (arc.length - 1))], q = pr(v[0], v[1], v[2]);
+              if (q[2] > hz * .6) { ctx.fillStyle = '#3cf08a'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.2 * dpr, 0, 7); ctx.fill(); } }
+          });
+          C.forEach(function (c) { var q = pr(c[0], c[1], c[2]); if (q[2] > hz) { ctx.fillStyle = '#3cf08a'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.4 * dpr, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(60,240,138,.35)'; ctx.beginPath(); ctx.arc(q[0], q[1], 5.5 * dpr, 0, 7); ctx.stroke(); } });
+        }
+        requestAnimationFrame(frame);
       })();
     </script>
   </body>

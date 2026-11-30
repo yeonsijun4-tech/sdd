@@ -154,3 +154,39 @@ details p { margin: -4px 0 18px; color: var(--sub); }
 .doc ol, .doc ul { margin: 6px 0 0; padding-left: 22px; }
 .doc .note { background: #221808; color: var(--warn); border-radius: 10px; padding: 14px 18px; margin-top: 14px; font-size: 15px; }
 .doc .copy { margin-top: 40px; font-size: 13px; color: var(--sub); }
+
+:root {
+  --bg: #0a0b0a;
+  --surface: #101211;
+  --ink: #ece9e2;
+  --sub: #8f948f;
+  --line: rgba(255, 255, 255, .07);
+  --line-strong: rgba(255, 255, 255, .15);
+  --term: #8fdcae;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+}
+body { background: var(--bg); letter-spacing: .005em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.015em; }
+.kicker { font-family: var(--font); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; opacity: .9; }
+.site-header { background: rgba(10, 11, 10, .72); }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: .02em; }
+.brand small { font-size: 12px; letter-spacing: .04em; opacity: .8; }
+.lamp { box-shadow: 0 0 12px rgba(143, 220, 174, .7); }
+.nav a { font-size: 14px; letter-spacing: .02em; border-radius: 999px; padding: 8px 14px; }
+.nav a:hover { background: rgba(255, 255, 255, .06); }
+.btn { border-radius: 999px; height: 50px; padding: 0 26px; font-weight: 500; letter-spacing: .01em; transition: transform .2s, background .25s, box-shadow .25s, border-color .25s; }
+.btn-term { background: #efece4; color: #0a0b0a; box-shadow: 0 10px 30px rgba(239, 236, 228, .08); }
+.btn-term:hover { background: #fff; box-shadow: 0 12px 36px rgba(239, 236, 228, .16); transform: translateY(-1px); }
+.btn-line { border-color: var(--line-strong); }
+.btn-line:hover { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .28); }
+.band { background: transparent; border: 0; }
+.contact { border-radius: 24px; background: linear-gradient(160deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .015)); }
+.text-link { border-bottom-color: var(--line-strong); font-weight: 500; }
+.facts, .doc .summary { border-radius: 18px; }
+.doc h1 { font-weight: 500; }
+.doc h2 { font-size: 20px; }
+.doc .meta { font-family: var(--font); letter-spacing: .04em; }
+.doc .toc a { border-radius: 999px; padding: 6px 13px; }
+.doc p, .doc li { color: #c9c6bf; }
+.doc .note { border-radius: 14px; }

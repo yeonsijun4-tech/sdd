@@ -48,6 +48,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
+
   var GREEN = "#3cf08a";
   var GLYPHS = "0123456789abcdef{}[]()<>=+-*/;:#$%&!?";
   function pick() { return GLYPHS[(Math.random() * GLYPHS.length) | 0]; }
@@ -69,7 +70,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
     '<section class="ob-panel" data-scene="consent" aria-labelledby="ob-c-title">' +
       '<div class="ob-card" id="ob-card">' +
         '<svg class="ob-doc" viewBox="0 0 48 60" aria-hidden="true"><rect x="1" y="1" width="46" height="58" rx="5"/><path class="ob-lines" d="M10 14h28M10 22h28M10 30h20M10 46h14"/><circle class="ob-seal" cx="34" cy="45" r="9"/><path class="ob-tick" pathLength="1" d="M29.5 45l3 3 6-6.5"/></svg>' +
-        '<p class="ob-tag">&gt; BEFORE YOU START</p>' +
+        '<p class="ob-tag">Before you start</p>' +
         '<h2 id="ob-c-title">Agree to continue</h2>' +
         '<p class="ob-text">To use LIVE. you need to agree to our <a href="' + base + 'terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="' + base + 'privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. No tracking cookies. Your answer stays in this browser.</p>' +
         '<p class="ob-warn" id="ob-warn" role="alert"></p>' +
@@ -78,7 +79,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
     '</section>' +
     '<section class="ob-panel" data-scene="credit" aria-labelledby="ob-r-title">' +
       '<div class="ob-card">' +
-        '<p class="ob-tag">&gt; ONE MORE THING</p>' +
+        '<p class="ob-tag">One more thing</p>' +
         '<h2 id="ob-r-title">Credit is welcome</h2>' +
         '<p class="ob-text">If you use our motions, we\'d appreciate a credit. It\'s not required.</p>' +
         '<div class="ob-code"><code id="ob-credit">Motion by LIVE. (csrift.xyz)</code><button type="button" class="ob-copy" id="ob-copy">COPY</button></div>' +
@@ -206,7 +207,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
       var fs = Math.min(W * 0.075, 68), out = "";
       var settled = Math.floor(w * (WORD.length + 4));
       for (var j = 0; j < WORD.length; j++) out += WORD[j] === " " || j < settled - 3 ? WORD[j] : j < settled ? pick() : " ";
-      ctx.font = "700 " + fs.toFixed(1) + "px ui-monospace, Menlo, Consolas, monospace";
+      ctx.font = "500 " + fs.toFixed(1) + "px \"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.globalAlpha = wa; ctx.fillStyle = "#e6efe9";
       ctx.fillText(out, cx, cy);
@@ -250,7 +251,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var tt = seg(t, EARTH.text, EARTH.text + 900), n = Math.floor(tt * LOVE.length);
-    ctx.font = "700 " + Math.min(W * 0.06, 40).toFixed(1) + "px ui-monospace, Menlo, Consolas, monospace";
+    ctx.font = "500 " + Math.min(W * 0.06, 40).toFixed(1) + "px \"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#e6efe9"; ctx.globalAlpha = 1;
     ctx.fillText(LOVE.slice(0, n) + (n < LOVE.length && Math.floor(t / 300) % 2 ? "_" : ""), ox + W / 2, H * 0.2);
 
@@ -285,7 +286,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
     }
 
     ctx.globalAlpha = 1;
-    ctx.font = (r * 0.12).toFixed(1) + "px ui-monospace, Menlo, Consolas, monospace";
+    ctx.font = (r * 0.12).toFixed(1) + "px \"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, serif";
     ctx.fillStyle = "#030604"; ctx.globalAlpha = seg(t, 900, 1500);
     ctx.beginPath(); ctx.arc(ex, ey, r, 0, 7); ctx.fill();
     ctx.strokeStyle = "rgba(60,240,138,.25)"; ctx.lineWidth = 1; ctx.stroke();

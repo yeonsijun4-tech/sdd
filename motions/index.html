@@ -11,43 +11,45 @@
 <style>
   html { scrollbar-width: none; -ms-overflow-style: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
-  .mwrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
-  .mtop { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .mtop h1 { font: 700 26px var(--mono, ui-monospace, monospace); margin: 0; letter-spacing: .06em; }
-  .mtop span { color: #86928B; font: 12px ui-monospace, monospace; }
-  .cats { display: flex; gap: 0; margin: 20px 0 0; border-bottom: 1px solid #18221C; }
-  .cat { font: 700 13px ui-monospace, monospace; letter-spacing: .1em; color: #86928B; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 18px; margin-bottom: -1px; cursor: pointer; }
-  .cat.on { color: #3CF08A; border-bottom-color: #3CF08A; }
-  .filters { display: flex; gap: 6px; margin: 18px 0; flex-wrap: wrap; }
-  .chip { font: 12px ui-monospace, monospace; color: #86928B; background: #0B100D; border: 1px solid #18221C; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
-  .chip.on { color: #3CF08A; border-color: rgba(60,240,138,.55); }
-  .motion { border: 1px solid #18221C; border-radius: 14px; background: #0B100D; margin: 18px 0; overflow: hidden; scroll-margin-top: 20px; }
-  .mhead { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
-  .mhead h2 { font: 700 16px ui-monospace, monospace; margin: 0; flex: 1; }
-  .mhead p { margin: 0; color: #86928B; font-size: 13px; }
-  .stage { position: relative; height: 340px; background: #050706; border-top: 1px solid #18221C; border-bottom: 1px solid #18221C; }
+  .mwrap { max-width: 1040px; margin: 0 auto; padding: 36px 24px 80px; }
+  .back { color: var(--sub); text-decoration: none; font: 400 13px var(--font); letter-spacing: .04em; transition: color .2s; }
+  .back:hover { color: var(--ink); }
+  .mtop { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+  .mtop h1 { font: 500 clamp(2.2rem, 5vw, 3.2rem) var(--serif); margin: 0; letter-spacing: -.03em; }
+  .mtop span { color: var(--sub); font: 400 13px var(--font); letter-spacing: .03em; }
+  .cats { display: flex; gap: 6px; margin: 28px 0 8px; }
+  .cat { font: 500 14px var(--font); letter-spacing: .02em; color: var(--sub); background: none; border: 1px solid transparent; border-radius: 999px; padding: 9px 20px; cursor: pointer; transition: color .25s, background .25s, border-color .25s; }
+  .cat:hover { color: var(--ink); }
+  .cat.on { color: #0a0b0a; background: #efece4; }
+  .motion { border: 1px solid var(--line); border-radius: 26px; background: var(--surface); margin: 22px 0; overflow: hidden; scroll-margin-top: 20px; }
+  .mhead { display: flex; align-items: center; gap: 10px; padding: 24px 28px 0; }
+  .mhead h2 { font: 500 26px var(--serif); letter-spacing: -.02em; margin: 0; flex: 1; }
+  .mdesc { margin: 6px 28px 20px; color: var(--sub); font-size: 15px; line-height: 1.6; max-width: 560px; }
+  .stage { position: relative; height: 360px; background: #050706; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stage iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .stage button { position: absolute; top: 8px; right: 8px; }
-  .tabs { display: flex; gap: 6px; padding: 12px 16px 0; flex-wrap: wrap; }
-  .code { position: relative; margin: 10px 16px 12px; }
-  .code pre { margin: 0; max-height: 360px; overflow: auto; background: #050706; border: 1px solid #18221C; border-radius: 10px; padding: 14px; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #E4ECE6; white-space: pre; }
-  .acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 16px 16px; }
-  .acts i { width: 1px; height: 20px; background: #18221C; margin: 0 4px; }
-  .ai { display: inline-flex; align-items: center; gap: 7px; font: 12px ui-monospace, monospace; color: #E4ECE6; background: #050706; border: 1px solid #18221C; border-radius: 6px; padding: 5px 11px 5px 7px; cursor: pointer; min-height: 30px; }
-  .ai:hover { border-color: rgba(60,240,138,.55); }
-  .ai img { display: block; border-radius: 4px; object-fit: contain; }
-  .code pre { scrollbar-width: none; -ms-overflow-style: none; }
+  .stage button { position: absolute; top: 12px; right: 12px; }
+  .code { position: relative; margin: 20px 28px 14px; }
+  .code pre { margin: 0; max-height: 340px; overflow: auto; background: #0a0b0a; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; font: 12.5px/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cfccc5; white-space: pre; scrollbar-width: none; -ms-overflow-style: none; }
   .code pre::-webkit-scrollbar { display: none; }
-  .btn-s { font: 12px ui-monospace, monospace; color: #050706; background: #3CF08A; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
-  .btn-g { font: 12px ui-monospace, monospace; color: #E4ECE6; background: rgba(5,7,6,.8); border: 1px solid #18221C; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
-  .lic { color: #86928B; font: 11px ui-monospace, monospace; padding: 0 16px 14px; }
-  .back { color: #86928B; text-decoration: none; font: 12px ui-monospace, monospace; }
+  .acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 28px 24px; }
+  .acts i { width: 1px; height: 20px; background: var(--line-strong); margin: 0 6px; }
+  .btn-s { font: 500 13px var(--font); letter-spacing: .03em; color: #0a0b0a; background: #efece4; border: 0; border-radius: 999px; padding: 9px 22px; cursor: pointer; min-height: 36px; transition: background .2s, transform .15s; }
+  .btn-s:hover { background: #fff; }
+  .btn-s:active { transform: scale(.97); }
+  .btn-g { font: 400 14px var(--font); color: var(--ink); background: rgba(10, 11, 10, .7); border: 1px solid var(--line-strong); border-radius: 999px; width: 34px; height: 34px; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s; }
+  .btn-g:hover { background: rgba(255, 255, 255, .1); }
+  .ai { display: inline-flex; align-items: center; gap: 8px; font: 400 13px var(--font); letter-spacing: .02em; color: var(--ink); background: transparent; border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 15px 6px 8px; cursor: pointer; min-height: 36px; transition: background .25s, border-color .25s, transform .15s; }
+  .ai:hover { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .3); }
+  .ai:active { transform: scale(.97); }
+  .ai img { display: block; border-radius: 6px; object-fit: contain; }
+  .lic { color: var(--sub); font: 400 12px var(--font); letter-spacing: .03em; padding: 0 28px 24px; }
+  @media (max-width: 640px) { .stage { height: 280px; } .mhead, .acts, .lic { padding-left: 20px; padding-right: 20px; } .mdesc, .code { margin-left: 20px; margin-right: 20px; } }
 </style>
 </head>
 <body>
 <main class="mwrap">
   <a class="back" href="../index.html">← LIVE.</a>
-  <div class="mtop"><h1>MOTIONS</h1><span id="count"></span><span>MIT License · <a href="LICENSE" style="color:#86928B">LICENSE</a></span></div>
+  <div class="mtop"><h1>Motions</h1><span id="count"></span><span>MIT License · <a href="LICENSE" style="color:#86928B">LICENSE</a></span></div>
   <div class="cats" id="cats"></div>
   <div id="list"></div>
 </main>
@@ -55,16 +57,16 @@
 <script>
 const AI = [["claude", "Claude"], ["cursor", "Cursor"], ["codex", "Codex"], ["copilot", "Copilot"]];
 let cat = "earth", data = [];
-const CATS = [["earth", "EARTH"], ["intro", "INTRO"]];
+const CATS = [["earth", "Earth"], ["intro", "Intro"]];
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 function renderCats() {
   const c = document.getElementById("cats");
   c.innerHTML = "";
   CATS.forEach(([k, label]) => {
-    const n = data.filter((m) => m.cat === k).length;
+    
     const b = document.createElement("button");
-    b.className = "cat" + (cat === k ? " on" : ""); b.textContent = `${label} ${n}`;
+    b.className = "cat" + (cat === k ? " on" : ""); b.textContent = label;
     b.onclick = () => { cat = k; renderCats(); renderList(); };
     c.appendChild(b);
   });
@@ -106,10 +108,10 @@ function renderList() {
     el.className = "motion"; el.id = m.id;
     el.innerHTML = `
       <div class="mhead"><h2>${esc(m.name)}</h2></div>
-      <p style="margin:-6px 16px 12px;color:#86928B;font-size:13px">${esc(m.desc)}</p>
+      <p class="mdesc">${esc(m.desc)}</p>
       <div class="stage"><iframe loading="lazy" title="${esc(m.name)} preview" src="${m.id}/${m.preview}"></iframe><button class="btn-g" data-replay>↻</button></div>
       <div class="code"><pre><code>…</code></pre></div>
-      <div class="acts"><button class="btn-s copy">COPY</button><i></i>${AI.map(([k, n]) => `<button class="ai" data-ai="${k}"><img src="../images/ai/${k}.png" alt="" width="18" height="18">${n}</button>`).join("")}</div>
+      <div class="acts"><button class="btn-s copy">Copy</button><i></i>${AI.map(([k, n]) => `<button class="ai" data-ai="${k}"><img src="../images/ai/${k}.png" alt="" width="18" height="18">${n}</button>`).join("")}</div>
       <div class="lic">MIT License · © 2026 CSRIFT</div>`;
     const code = el.querySelector("code"), copy = el.querySelector(".copy"), pre = el.querySelector("pre");
     watchCode(pre);
@@ -120,8 +122,8 @@ function renderList() {
       if (pre._restart) pre._restart();
     })();
     const flash = (b, label) => { const o = b.dataset.l || b.innerHTML; b.dataset.l = o; b.textContent = label; setTimeout(() => (b.innerHTML = o), 1400); };
-    copy.onclick = async () => { await navigator.clipboard.writeText(current); flash(copy, "COPIED"); };
-    el.querySelectorAll("[data-ai]").forEach((b) => { b.onclick = async () => { await navigator.clipboard.writeText(buildPrompt(b.dataset.ai, m)); flash(b, "COPIED"); }; });
+    copy.onclick = async () => { await navigator.clipboard.writeText(current); flash(copy, "Copied"); };
+    el.querySelectorAll("[data-ai]").forEach((b) => { b.onclick = async () => { await navigator.clipboard.writeText(buildPrompt(b.dataset.ai, m)); flash(b, "Copied"); }; });
     el.querySelector("[data-replay]").onclick = () => { const f = el.querySelector("iframe"); f.src = f.src; };
     list.appendChild(el);
   });
@@ -129,7 +131,7 @@ function renderList() {
 
 fetch("index.json").then((r) => r.json()).then((j) => {
   data = j.motions;
-  document.getElementById("count").textContent = `${data.length} MOTIONS`;
+  document.getElementById("count").textContent = `${data.length} motions`;
   const hm = location.hash && data.find((m) => "#" + m.id === location.hash);
   if (hm) cat = hm.cat;
   renderCats(); renderList();

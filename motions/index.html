@@ -60,6 +60,30 @@
   .gate .no { background: rgba(255, 255, 255, .06); color: var(--ink); }
   .gate .yes { background: #efece4; color: #0a0b0a; }
   .gate .yes:disabled { opacity: .5; cursor: default; }
+  .cz { position: fixed; inset: 0; z-index: 55; display: none; place-items: center; padding: 24px; background: rgba(10, 11, 10, .72); backdrop-filter: blur(8px); }
+  .cz.on { display: grid; }
+  .cz-box { width: min(960px, 100%); max-height: calc(100vh - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: #101211; border: 1px solid var(--line-strong); border-radius: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); scrollbar-width: none; }
+  .cz-box::-webkit-scrollbar { display: none; }
+  .cz-prev { background: #050706; min-height: 340px; border-right: 1px solid var(--line); }
+  .cz-prev iframe { width: 100%; height: 100%; min-height: 340px; border: 0; display: block; }
+  .cz-side { padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .cz-side h3 { font: 500 24px var(--serif); margin: 0; }
+  .cz-side > p { margin: -8px 0 0; color: var(--sub); font-size: 13px; }
+  .cz-group { display: grid; gap: 10px; }
+  .cz-group > span { font: 500 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--sub); }
+  .cz-row { display: flex; align-items: center; gap: 10px; }
+  .cz-row label { flex: 0 0 74px; font-size: 13px; color: #c9c6bf; text-transform: capitalize; }
+  .cz-row input[type="text"], .cz-row input[type="number"] { flex: 1; min-width: 0; height: 38px; border-radius: 12px; border: 1px solid var(--line-strong); background: #0a0b0a; color: var(--ink); padding: 0 12px; font: 13px var(--font); outline: none; }
+  .cz-row input:focus { border-color: rgba(143, 220, 174, .6); }
+  .cz-row input[type="color"] { width: 38px; height: 38px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: none; cursor: pointer; overflow: hidden; }
+  .cz-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .cz-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .cz-row code { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--sub); }
+  .cz-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .cz-foot { display: flex; justify-content: space-between; align-items: center; }
+  .cz-foot button { background: none; border: 0; color: var(--sub); font: 13px var(--font); cursor: pointer; padding: 6px 0; }
+  .cz-foot button:hover { color: var(--ink); }
+  @media (max-width: 760px) { .cz-box { grid-template-columns: 1fr; } .cz-prev { border-right: 0; border-bottom: 1px solid var(--line); } }
   .lic { color: var(--sub); font: 400 12px var(--font); letter-spacing: .03em; padding: 0 28px 24px; }
   @media (max-width: 640px) { .stage { height: 280px; } .mhead, .acts, .lic { padding-left: 20px; padding-right: 20px; } .mdesc, .code { margin-left: 20px; margin-right: 20px; } }
 </style>
@@ -71,6 +95,7 @@
   <div class="cats" id="cats"></div>
   <div id="list"></div>
 </main>
+<div class="cz" id="cz" role="dialog" aria-modal="true" aria-labelledby="cz-t"><div class="cz-box"><div class="cz-prev"><iframe id="cz-f" title="Customized preview"></iframe></div><div class="cz-side"><h3 id="cz-t">Customize</h3><p id="cz-n"></p><div id="cz-fields"></div><div class="cz-acts" id="cz-acts"></div><div class="cz-foot"><button type="button" id="cz-reset">Reset</button><button type="button" id="cz-x">Close</button></div></div></div></div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><form id="gate-f" autocomplete="off"><h3 id="gate-t">Verify your IP</h3><p>To copy code or prompts, confirm the network you are on.</p><ol class="steps"><li>Open <a href="https://whatismyipaddress.com" target="_blank" rel="noopener noreferrer">whatismyipaddress.com</a></li><li>Copy the <b>IPv4</b> address, not IPv6</li><li>Paste it below and verify</li></ol><input id="gate-i" type="text" inputmode="decimal" spellcheck="false" placeholder="e.g. 203.0.113.7" aria-describedby="gate-e" /><div class="err" id="gate-e" aria-live="polite"></div><div class="row"><button type="button" class="no" id="gate-n">Cancel</button><button type="submit" class="yes" id="gate-y">Verify</button></div></form></div>
 <script src="prompts.js"></script>
 <script>
@@ -130,6 +155,90 @@ const ensureIp = () => new Promise(async (done) => {
     close(true);
   };
 });
+
+const HEX = /#[0-9a-fA-F]{6}\b/g;
+const TEXT_KEYS = ["title", "caption", "brand", "cta", "email", "text", "label"];
+const NUM_KEYS = ["speed", "size"];
+const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (h) => { const [r, g, b] = rgbOf(h); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const scanFields = (code) => {
+  const counts = {};
+  (code.match(HEX) || []).forEach((h) => { const k = h.toUpperCase(); counts[k] = (counts[k] || 0) + 1; });
+  const colors = Object.keys(counts).filter((h) => lum(h) > 0.12).sort((a, b) => counts[b] - counts[a]).slice(0, 5);
+  const texts = [];
+  TEXT_KEYS.forEach((k) => { const r = new RegExp(`(?<![-\\w])${k}\\s*[:=]\\s*"([^"\\n]*)"`, "g"); let mm; while ((mm = r.exec(code))) if (!texts.some((x) => x.key === k && x.value === mm[1])) texts.push({ key: k, value: mm[1] }); });
+  const im = code.match(/\bitems\s*[:=]\s*\[([^\]]*)\]/);
+  if (im) texts.push({ key: "items", value: (im[1].match(/"([^"]*)"/g) || []).map((q) => q.slice(1, -1)).join(", "), list: true });
+  const nums = [];
+  NUM_KEYS.forEach((k) => { const r = new RegExp(`(?<![-\\w])${k}\\s*:\\s*([0-9]*\\.?[0-9]+)`); const mm = code.match(r); if (mm) nums.push({ key: k, value: mm[1] }); });
+  return { colors, texts, nums };
+};
+const applyFields = (code, F, V) => {
+  let out = code;
+  F.colors.forEach((h, i) => {
+    const to = V.colors[i];
+    if (!to || to.toUpperCase() === h) return;
+    out = out.replace(new RegExp(escRe(h), "gi"), to.toUpperCase());
+    const [r, g, b] = rgbOf(h), [r2, g2, b2] = rgbOf(to);
+    out = out.replace(new RegExp(`rgba\\(\\s*${r}\\s*,\\s*${g}\\s*,\\s*${b}\\s*,`, "g"), `rgba(${r2},${g2},${b2},`);
+  });
+  F.texts.forEach((f, i) => {
+    const to = V.texts[i];
+    if (to === undefined || to === f.value) return;
+    if (f.list) { const arr = to.split(",").map((x) => x.trim()).filter(Boolean).map((x) => JSON.stringify(x)).join(", "); out = out.replace(/(\bitems\s*[:=]\s*\[)[^\]]*(\])/, `$1${arr}$2`); }
+    else out = out.replace(new RegExp(`((?<![-\\w])${f.key}\\s*[:=]\\s*)"${escRe(f.value)}"`, "g"), `$1${JSON.stringify(to)}`);
+  });
+  F.nums.forEach((f, i) => { const to = V.nums[i]; if (to === undefined || to === "" || to === f.value) return; out = out.replace(new RegExp(`((?<![-\\w])${f.key}\\s*:\\s*)${escRe(f.value)}`), `$1${Number(to)}`); });
+  return out;
+};
+const changesText = (F, V) => {
+  const lines = [];
+  F.colors.forEach((h, i) => { if (V.colors[i] && V.colors[i].toUpperCase() !== h) lines.push(`- Replace the color ${h} with ${V.colors[i].toUpperCase()} everywhere, including rgba() forms.`); });
+  F.texts.forEach((f, i) => { if (V.texts[i] !== f.value) lines.push(`- Set ${f.key} to ${f.list ? "[" + V.texts[i] + "]" : JSON.stringify(V.texts[i])}.`); });
+  F.nums.forEach((f, i) => { if (V.nums[i] !== f.value) lines.push(`- Set ${f.key} to ${V.nums[i]}.`); });
+  return lines.length ? `\n\nApply these customizations:\n${lines.join("\n")}` : "";
+};
+const customize = async (m, code) => {
+  const box = document.getElementById("cz"), fields = document.getElementById("cz-fields"), acts = document.getElementById("cz-acts"), fr = document.getElementById("cz-f");
+  const F = scanFields(code);
+  let page = "";
+  if (!API_BASE) { try { page = await (await fetch(`${m.id}/js.html`)).text(); } catch (e) { page = ""; } }
+  const PF = page ? scanFields(page) : null;
+  const fresh = () => ({ colors: F.colors.slice(), texts: F.texts.map((f) => f.value), nums: F.nums.map((f) => f.value) });
+  let V = fresh(), timer = 0;
+  document.getElementById("cz-t").textContent = "Customize " + m.name;
+  document.getElementById("cz-n").textContent = F.colors.length + F.texts.length + F.nums.length ? "Change the values, then copy the code or a prompt." : "This motion has no simple settings. You can still copy it as is.";
+  const preview = () => {
+    if (!page) { fr.removeAttribute("srcdoc"); fr.src = API_BASE ? "about:blank" : `${m.id}/${m.preview}`; return; }
+    const PV = { colors: PF.colors.map((h) => { const i = F.colors.indexOf(h); return i < 0 ? h : V.colors[i]; }), texts: PF.texts.map((f) => { const i = F.texts.findIndex((x) => x.key === f.key && x.value === f.value); return i < 0 ? f.value : V.texts[i]; }), nums: PF.nums.map((f) => { const i = F.nums.findIndex((x) => x.key === f.key); return i < 0 ? f.value : V.nums[i]; }) };
+    fr.srcdoc = applyFields(page, PF, PV);
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(preview, 250); };
+  const build = () => {
+    let h = "";
+    if (F.colors.length) h += `<div class="cz-group"><span>Colors</span>${F.colors.map((c, i) => `<div class="cz-row"><label>Color ${i + 1}</label><input type="color" data-c="${i}" value="${V.colors[i].toLowerCase()}"><code data-cc="${i}">${V.colors[i].toUpperCase()}</code></div>`).join("")}</div>`;
+    if (F.texts.length) h += `<div class="cz-group"><span>Text</span>${F.texts.map((f, i) => `<div class="cz-row"><label>${esc(f.key)}</label><input type="text" data-t="${i}" value="${esc(V.texts[i]).replace(/"/g, "&quot;")}"></div>`).join("")}</div>`;
+    if (F.nums.length) h += `<div class="cz-group"><span>Motion</span>${F.nums.map((f, i) => `<div class="cz-row"><label>${esc(f.key)}</label><input type="number" step="0.01" min="0" data-n="${i}" value="${V.nums[i]}"></div>`).join("")}</div>`;
+    fields.innerHTML = h;
+    fields.querySelectorAll("[data-c]").forEach((el) => el.addEventListener("input", () => { V.colors[+el.dataset.c] = el.value; fields.querySelector(`[data-cc="${el.dataset.c}"]`).textContent = el.value.toUpperCase(); later(); }));
+    fields.querySelectorAll("[data-t]").forEach((el) => el.addEventListener("input", () => { V.texts[+el.dataset.t] = el.value; later(); }));
+    fields.querySelectorAll("[data-n]").forEach((el) => el.addEventListener("input", () => { V.nums[+el.dataset.n] = el.value; later(); }));
+  };
+  const flashB = (b, label) => { if (!b) return; const o = b.dataset.l || b.innerHTML; b.dataset.l = o; b.textContent = label; setTimeout(() => (b.innerHTML = o), 1400); };
+  acts.innerHTML = `<button class="btn-s" type="button" data-copy>Copy code</button>${AI.map(([k, n]) => `<button class="ai" type="button" data-ai2="${k}"><img src="../images/ai/${k}.png" alt="" width="20" height="20">${n}</button>`).join("")}`;
+  const cb = acts.querySelector("[data-copy]");
+  cb.onclick = async () => { await navigator.clipboard.writeText(applyFields(code, F, V)); flashB(cb, "Copied"); };
+  acts.querySelectorAll("[data-ai2]").forEach((b) => { b.onclick = async () => { await navigator.clipboard.writeText(buildPrompt(b.dataset.ai2, m) + changesText(F, V)); flashB(b, "Copied"); }; });
+  document.getElementById("cz-reset").onclick = () => { V = fresh(); build(); preview(); };
+  const back = document.activeElement;
+  const close = () => { box.classList.remove("on"); fr.removeAttribute("srcdoc"); fr.src = "about:blank"; box.onkeydown = null; if (back && back.focus) back.focus(); };
+  document.getElementById("cz-x").onclick = close;
+  box.onclick = (e) => { if (e.target === box) close(); };
+  box.onkeydown = (e) => { if (e.key === "Escape") close(); };
+  build(); preview(); box.classList.add("on");
+  setTimeout(() => { const f = fields.querySelector("input") || acts.querySelector("button"); if (f) f.focus(); }, 30);
+};
 const getCode = async (m) => {
   if (!API_BASE) return (await fetch(`${m.id}/react.jsx`)).text();
   const r = await fetch(`${API_BASE}/code/${m.id}/react.jsx`, { headers: { Authorization: "Bearer " + store.get("live-token") } });
@@ -202,8 +311,9 @@ function renderList() {
     if (API_BASE && !tokenAlive()) code.textContent = "Verify your IP to view and copy this code.";
     else fill().catch(() => { code.textContent = "Verify your IP to view and copy this code."; });
     const flash = (b, label) => { const o = b.dataset.l || b.innerHTML; b.dataset.l = o; b.textContent = label; setTimeout(() => (b.innerHTML = o), 1400); };
-    copy.onclick = async () => { if (!(await ensureIp())) return; if (!current) { try { await fill(); } catch (e) { flash(copy, "Locked"); return; } } await navigator.clipboard.writeText(current); flash(copy, "Copied"); };
-    el.querySelectorAll("[data-ai]").forEach((b) => { b.onclick = async () => { if (!(await ensureIp())) return; await navigator.clipboard.writeText(buildPrompt(b.dataset.ai, m)); flash(b, "Copied"); }; });
+    const open = async (b) => { if (!(await ensureIp())) return; if (!current) { try { await fill(); } catch (e) { flash(b, "Locked"); return; } } customize(m, current); };
+    copy.onclick = () => open(copy);
+    el.querySelectorAll("[data-ai]").forEach((b) => { b.onclick = () => open(b); });
     el.querySelector("[data-replay]").onclick = () => { const f = el.querySelector("iframe"); f.src = f.src; };
     list.appendChild(el);
   });

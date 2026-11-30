@@ -35,12 +35,12 @@
    "preview": "js.html"
   },
   {
-   "id": "earth-orbit",
-   "name": "Earth Orbit",
-   "desc": "A satellite trail loops around a code Earth on a tilted orbit. Drag to spin it.",
+   "id": "earth-link",
+   "name": "Earth Link",
+   "desc": "City nodes on a code Earth linked by arcs, with data packets travelling along each route.",
    "tags": [
     "globe",
-    "orbit",
+    "network",
     "canvas",
     "3d"
    ],

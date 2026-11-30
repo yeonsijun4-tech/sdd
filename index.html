@@ -30,16 +30,20 @@
     </header>
 
     <main id="top">
-      <section class="hero" aria-labelledby="welcome">
+      <section class="hero" id="s-hero" aria-labelledby="welcome">
         <div class="hero-grid" aria-hidden="true"></div>
-        <div class="wrap">
-          <canvas id="earth" role="img" aria-label="A digital Earth made of code, slowly spinning"></canvas>
-          <h1 class="welcome" id="welcome"><span id="welcome-text" aria-hidden="true"></span><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">WELCOME TO LIVE.</span><span class="lamp" aria-hidden="true"></span></h1>
-          <p class="lead">Earth intro, code Earth, Earth orbit, Earth pulse, Earth night, and Earth grid. Run them, then copy the HTML+CSS · JavaScript · React code as is. All MIT License.</p>
-          <div class="hero-actions">
-            <a class="btn btn-term" href="motions/">MOTIONS →</a>
-            <a class="btn btn-line" href="motions/LICENSE">MIT License</a>
+        <div class="wrap hero-row">
+          <div class="hero-copy">
+            <p class="welcome" id="welcome"><span class="lamp" aria-hidden="true"></span><span id="welcome-text" aria-hidden="true"></span><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">WELCOME TO LIVE.</span></p>
+            <h1 class="hero-title"><span>Earth,</span><span class="dim">made of code.</span></h1>
+            <p class="lead">Run each motion, then copy it as HTML+CSS, JavaScript or React. Free to use, MIT.</p>
+            <ul class="hero-meta"><li>6 Earth motions</li><li>Drag to spin</li></ul>
+            <div class="hero-actions">
+              <a class="btn btn-term" href="motions/">Browse motions</a>
+              <a class="btn btn-line" href="motions/LICENSE">MIT License</a>
+            </div>
           </div>
+          <div class="hero-globe"><canvas id="earth" role="img" aria-label="A digital Earth made of code, slowly spinning"></canvas></div>
         </div>
       </section>
 
@@ -62,6 +66,7 @@
       </section>
     </main>
 
+    <nav class="dots" id="dots" aria-label="Sections"><a href="#top" data-s="s-hero" aria-label="Top"></a><a href="#featured" data-s="featured" aria-label="Motions"></a><a href="#contact" data-s="contact" aria-label="Contact"></a></nav>
     <footer class="site-footer">
       <div class="wrap">
         <span>© 2026 CSRIFT · MIT License</span>
@@ -82,6 +87,31 @@
       .mcard div { padding: 10px 12px; font: 13px ui-monospace, Menlo, Consolas, monospace; }
       .mcard small { display: block; margin-top: 4px; color: #3CF08A; font-size: 10px; letter-spacing: .06em; }
       .mcard:hover { border-color: rgba(60,240,138,.5); }
+
+      .hero { padding: 0; min-height: calc(100vh - var(--header-h)); display: flex; align-items: center; }
+      .hero .wrap.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; max-width: 1200px; width: 100%; text-align: left; flex-direction: row; }
+      .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
+      .welcome { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; color: var(--term); margin: 0 0 22px; min-height: 1.4em; font-weight: 500; }
+      .welcome .lamp { width: 7px; height: 7px; }
+      .hero-title { margin: 0; font-size: clamp(2.8rem, 6.4vw, 5.2rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; }
+      .hero-title span { display: block; }
+      .hero-title .dim { color: #55635b; font-weight: 700; }
+      .hero .lead { margin: 26px 0 0; max-width: 460px; }
+      .hero-meta { display: flex; gap: 22px; list-style: none; margin: 22px 0 0; padding: 0; font-family: var(--mono); font-size: 12px; color: var(--sub); }
+      .hero-meta li::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--term); margin-right: 8px; vertical-align: middle; }
+      .hero-actions { justify-content: flex-start; margin-top: 34px; }
+      .hero-globe { display: flex; justify-content: center; }
+      #earth { width: min(620px, 100%); }
+      .dots { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+      .dots::before { content: ""; position: absolute; top: 6px; bottom: 6px; width: 1px; background: var(--line-strong); }
+      .dots a { position: relative; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--bg); transition: background .2s, border-color .2s, box-shadow .2s; }
+      .dots a.on { background: var(--term); border-color: var(--term); box-shadow: 0 0 10px rgba(60,240,138,.55); }
+      @media (max-width: 860px) {
+        .hero { min-height: 0; padding: 36px 0 56px; }
+        .hero .wrap.hero-row { grid-template-columns: 1fr; }
+        .hero-globe { order: -1; }
+        .dots { display: none; }
+      }
 </style>
     <script>
       (function () {
@@ -94,6 +124,16 @@
         btn.addEventListener('click', function () { setOpen(!nav.classList.contains('is-open')); });
         nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+
+        var dl = document.querySelectorAll('#dots a');
+        var secs = ['s-hero', 'featured', 'contact'].map(function (id) { return document.getElementById(id); });
+        function mark() {
+          var y = window.scrollY + window.innerHeight * .4, k = 0;
+          secs.forEach(function (el, i) { if (el && el.offsetTop <= y) k = i; });
+          dl.forEach(function (a, i) { a.classList.toggle('on', i === k); });
+        }
+        window.addEventListener('scroll', mark, { passive: true }); mark();
 
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

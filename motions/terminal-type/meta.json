@@ -1,1 +1,0 @@
-{"id": "terminal-type", "name": "Terminal Type", "desc": "Terminal logs type out line by line with a blinking cursor.", "tags": ["text", "terminal", "css"], "order": 6, "langs": ["css", "js", "react"], "preview": "js.html"}

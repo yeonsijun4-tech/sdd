@@ -1,1 +1,0 @@
-{"id": "assemble-text", "name": "Assemble Text", "desc": "Random code glyphs find their places one by one until the sentence lines up.", "tags": ["text", "decode"], "order": 3, "langs": ["js", "react"], "preview": "js.html"}

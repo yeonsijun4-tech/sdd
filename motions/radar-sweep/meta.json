@@ -1,1 +1,0 @@
-{"id": "radar-sweep", "name": "Radar Sweep", "desc": "Dots light up as the radar line passes, then slowly fade.", "tags": ["radar", "css", "canvas"], "order": 4, "langs": ["css", "js", "react"], "preview": "js.html"}

@@ -1,1 +1,0 @@
-{"id": "earth-link", "name": "Earth Link", "desc": "City nodes on a code Earth linked by arcs, with data packets travelling along each route.", "tags": ["globe", "network", "canvas", "3d"], "order": 6, "langs": ["js", "react"], "preview": "js.html", "cat": "earth"}

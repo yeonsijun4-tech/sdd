@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Earth Link — LIVE. Motion (MIT)</title>
+<title>Bloom — LIVE. Motion (MIT)</title>
 <style>
   html, body { margin: 0; height: 100%; background: #050706; }
   #earth { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -52,77 +52,58 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
-const CONFIG = { color: "#3CF08A", points: 3400, speed: 0.1, tilt: 0.38, size: 0.38, lift: 0.18, packet: 0.2 };
+const CONFIG = { color: "#3CF08A", points: 3600, total: 7800 };
 const canvas = document.getElementById("earth");
 const ctx = canvas.getContext("2d");
-const pts = earthPoints(CONFIG.points);
 const AC = new AbortController();
-let drag = 0, dragging = false, lastX = 0, raf = 0;
-const resize = () => { const dpr = window.devicePixelRatio || 1; canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+let raf = 0, t0 = null, onSize = () => {};
+const GL = "01{}[]()<>=+-*/;:#$%&";
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+const resize = () => { const dpr = window.devicePixelRatio || 1; canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); onSize(); };
 const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
-canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); }, { signal: AC.signal });
-canvas.addEventListener("pointermove", (e) => { if (!dragging) return; drag += ((e.clientX - lastX) / canvas.clientWidth) * 3; lastX = e.clientX; }, { signal: AC.signal });
-canvas.addEventListener("pointerup", () => { dragging = false; }, { signal: AC.signal });
-const ring = (v, fn, n = 96) => { ctx.beginPath(); let prev = false; for (let i = 0; i <= n; i++) { const p = fn((i / n) * Math.PI * 2); const s = project(p[0], p[1], p[2], v); const ok = s[2] >= v.horizon; if (ok && prev) ctx.lineTo(s[0], s[1]); else if (ok) ctx.moveTo(s[0], s[1]); prev = ok; } ctx.stroke(); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const city = [[37.57,126.98],[35.68,139.69],[1.35,103.82],[-33.87,151.21],[19.08,72.88],[25.2,55.27],[55.76,37.62],[51.51,-0.13],[6.52,3.38],[30.04,31.24],[40.71,-74],[37.77,-122.42],[19.43,-99.13],[-23.55,-46.63],[-26.2,28.05],[64.15,-21.94]].map((c) => sphere(c[0], c[1]));
-const pairs = [[0,1],[0,2],[2,3],[2,4],[4,5],[5,6],[6,7],[7,10],[10,11],[11,1],[10,13],[13,8],[8,9],[9,5],[14,9],[12,10],[7,15],[15,10],[3,1]];
-const arcs = pairs.map(([i, j]) => {
-  const p = city[i], q = city[j], om = Math.acos(Math.max(-1, Math.min(1, dot(p, q)))), out = [];
-  for (let k = 0; k <= 32; k++) {
-    const s = k / 32, k1 = Math.sin((1 - s) * om) / Math.sin(om), k2 = Math.sin(s * om) / Math.sin(om), hh = 1 + CONFIG.lift * om * Math.sin(Math.PI * s);
-    out.push([0, 1, 2].map((m) => (p[m] * k1 + q[m] * k2) * hh));
-  }
-  return out;
-});
-const frame = (t) => {
-  raf = requestAnimationFrame(frame);
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  ctx.clearRect(0, 0, w, h);
-  const r = Math.min(w, h) * CONFIG.size, dist = 4, ct = t / 1000;
-  const v = makeView(ct * CONFIG.speed + drag, CONFIG.tilt, dist, w / 2, h / 2, r * (dist - 1));
-  const sr = (r * (dist - 1)) / Math.sqrt(dist * dist - 1);
-  ctx.fillStyle = "#030604"; ctx.beginPath(); ctx.arc(w / 2, h / 2, sr, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = CONFIG.color; ctx.lineWidth = 1; ctx.globalAlpha = 0.08;
-  for (let la = -60; la <= 60; la += 30) ring(v, (a) => sphere(la, (a * 180) / Math.PI));
-  for (let lo = -180; lo < 180; lo += 30) ring(v, (a) => sphere((a * 180) / Math.PI / 2, lo));
-  ctx.fillStyle = CONFIG.color;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i];
-    if (!p.land && i % 4) continue;
-    const s = project(p.x, p.y, p.z, v);
-    if (s[2] < v.horizon) continue;
-    ctx.globalAlpha = p.land ? 0.18 + 0.4 * Math.max(0, s[2]) : 0.06;
-    ctx.fillRect(s[0] - 1, s[1] - 1, 2, 2);
-  }
+canvas.addEventListener("click", () => { t0 = null; }, { signal: AC.signal });
+const loop = (now) => {
+  raf = requestAnimationFrame(loop);
+  if (t0 === null) t0 = now;
+  const t = (now - t0) % CONFIG.total;
+  draw(t, canvas.clientWidth, canvas.clientHeight);
+};
+const pts = earthPoints(CONFIG.points);
+const items = pts.filter((p) => p.land || Math.random() < 0.3).map((p) => ({ p, d: Math.hypot(p.x - 0.2, p.y - 0.1, p.z - 1) * 520 + Math.random() * 260 }));
+const draw = (t, w, h) => {
+  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.31;
+  ctx.fillStyle = "#050706"; ctx.fillRect(0, 0, w, h);
+  const out = 1 - seg(t, 6900, 7700);
+  const v = makeView(0.2 + t * 0.00022, 0.38, 4, cx, cy, r * 3);
+  const sr = (r * 3) / Math.sqrt(15);
+  const pulse = seg(t, 300, 2600);
   ctx.strokeStyle = CONFIG.color; ctx.lineWidth = 1;
-  arcs.forEach((arc, ai) => {
-    let prev = null;
-    ctx.globalAlpha = 0.3; ctx.beginPath();
-    arc.forEach((q) => {
-      const s = project(q[0], q[1], q[2], v);
-      if (s[2] > v.horizon * 0.6) { if (prev) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]); prev = s; } else prev = null;
-    });
-    ctx.stroke();
-    const ph = (((ct * CONFIG.packet + ai * 0.173) % 1) + 1) % 1;
-    const idx = ph * (arc.length - 1), k = Math.floor(idx), f = idx - k, a = arc[k], b = arc[Math.min(k + 1, arc.length - 1)];
-    const s = project(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, v);
-    if (s[2] > v.horizon * 0.6) { ctx.globalAlpha = 1; ctx.fillStyle = "#c9ffe0"; ctx.beginPath(); ctx.arc(s[0], s[1], 2.2, 0, Math.PI * 2); ctx.fill(); }
-  });
-  city.forEach((c, i) => {
-    const s = project(c[0], c[1], c[2], v);
-    if (s[2] < v.horizon) return;
-    const pulse = (ct * 0.6 + i * 0.13) % 1;
-    ctx.fillStyle = CONFIG.color; ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(s[0], s[1], 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = CONFIG.color; ctx.globalAlpha = 0.5 * (1 - pulse);
-    ctx.beginPath(); ctx.arc(s[0], s[1], 3 + pulse * 9, 0, Math.PI * 2); ctx.stroke();
-  });
+  for (let i = 0; i < 3; i++) {
+    const q = seg(t, 300 + i * 420, 2200 + i * 420);
+    if (q <= 0 || q >= 1) continue;
+    ctx.globalAlpha = (1 - q) * 0.5 * out;
+    ctx.beginPath(); ctx.arc(cx, cy, sr * (0.1 + q * 1.15), 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = CONFIG.color;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], k = ease(seg(t, 500 + it.d, 500 + it.d + 1300));
+    if (k <= 0) continue;
+    const e = 0.04 + 0.96 * k;
+    const s = project(it.p.x * e, it.p.y * e, it.p.z * e, v);
+    if (s[2] < v.horizon * e) continue;
+    const sz = 1.2 + k * 1.2 + (1 - k) * 2;
+    ctx.globalAlpha = out * Math.min(1, k * 1.4) * (it.p.land ? 0.8 : 0.35);
+    ctx.fillRect(s[0] - sz / 2, s[1] - sz / 2, sz, sz);
+  }
+  const tt = seg(t, 4300, 5200) * out;
+  ctx.globalAlpha = tt; ctx.fillStyle = "#ece9e2"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "500 " + Math.max(18, r * 0.2) + 'px "Iowan Old Style", Palatino, Georgia, serif';
+  ctx.fillText("LIVE.", cx, cy + r * 1.3 - (1 - tt) * 10);
   ctx.globalAlpha = 1;
 };
-raf = requestAnimationFrame(frame);
+raf = requestAnimationFrame(loop);
 </script>
 </body>
 </html>

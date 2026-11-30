@@ -1,17 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Code Assemble — LIVE. Motion (MIT)</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #050706; }
-  #earth { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-</style>
-</head>
-<body>
-<canvas id="earth"></canvas>
-<script>
+import { useEffect, useRef } from "react";
+
 const LAND_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/3///AAAAAAAAAAAAAAAAAAAAAAAAAA////+AAAAAAAAAAAAAAAAAAAAAAH/gC////4AAAAAAAAA8AAAAAAAAAAAH///gB///gAAAAAAAA/+AAAAAAAAAAA///+AD//+AAAAAAAf///4AAAAAAAAAAAAAPgP//wAAAAAAH//////4AAAAf//4AAD/wf/+AAAf4AD/////////8AH/////4P/h/8AAAH/////////////wA//////gf+D/A/AA//////////////AB/////+A4AHwD4AP/////////////4AH/////8B4APAAAD/////////////+AAP/////wH+AAAAAP/////////////gAA/AH///gf8AAAAYH//////////wHwAABAAP///7/wAAADw///////////AOAAAAAAP/////wAAAfn//////////4AwAAAAAAf/////AAAB////////////wCAAAAAAB/////8AAAAf///////////AAAAAAAAD/////gAAAD///////////8AAAAAAAAP////4AAAAH///////////uAAAAAAAA////+AAAAD///////////84AAAAAAAD////gAAAAfgz/////////CAAAAAAAAP///8AAAAB+Av////////8IAAAAAAAAf///gAAAAHzgX///////5hgAAAAAAAB///+AAAAAP/AH///////G+AAAAAAAAD///wAAAAA/8AH//////+HAAAAAAAAAD//8AAAAAH///f//////4QAAAAAAAAAH//wAAAAAf//////////gAAAAAAAAAAf+BgAAAAD//////////+AAAAAAAAAAA/wEAAAAAf//////////4AAAAAAAAAAB/AAAAAAD/////+D///+gAAAAAAAAAAB8bwAAAAP/////8H///AAAAAAAAAAAAD7g8AAAB////7/gP4fwAAAAAAAAAAAAD+AAAAAH/////8A/B/AwAAAAAAAAAAAD8AAAAAf////fAB4B8DAAAAAAAAAAAAD4AAAAA/////wAHgH4OAAAAAAAAAAAABgwAAAB/////wAOAfg4AAAAAAAAAAAADv4AAAH/////AA4BIDgAAAAAAAAAAAAH/8AAAP////4ABgGAHAAAAAAAAAAAAAH/8AAAP////gAABMCAAAAAAAAAAAAAAf/4AAAAP//8AAADwcAAAAAAAAAAAAAD//gAAAA///AAAAGHyAAAAAAAAAAAAAP//gAAAD//4AAAAMfwAAAAAAAAAAAAA///wAAAH//gAAAAZ7DwAAAAAAAAAAAD///wAAAP/8AAAABgIH4AAAAAAAAAAAP///gAAA//wAAAAB4APwAAAAAAAAAAA///+AAAD//gAAAAAAAfgAAAAAAAAAAB///wAAAP/+AAAAAAAAAAAAAAAAAAAAD///AAAA//4gAAAAAB5AAAAAAAAAAAAP//4AAAD//mAAAAAAfuAAAAAAAAAAAAP//gAAAP/88AAAAAH/4AAAAAAAAAAAAf/+AAAA//jgAAAAA//wAAAAAAAAAAAB//wAAAD/8OAAAAAH//gAAAAAAAAAAAP/+AAAAH/w4AAAAB///AAAAAAAAAAAA//wAAAAf/DAAAAAH//+AAAAAAAAAAAD/+AAAAB/4AAAAAAf//4AAAAAAAAAAAP/wAAAAD/gAAAAAB///gAAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAAD/4AAAAAfAAAAAAAf//4AAAAAAAAAAAP/AAAAAB4AAAAAAA8H/ACAAAAAAAAAA/wAAAAAAAAAAAAAAAH8AOAAAAAAAAAH/AAAAAAAAAAAAAAAAPAAYAAAAAAAAAfgAAAAAAAAAAAAAAAAEADAAAAAAAAAB8AAAAAAAAAAAAAAAAAwAYAAAAAAAAAHwAAAAAAAAAAAAAAAAAADAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAQAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAA//////wAAAAAAAAAAAAA+AAAAAAAf///////////8AAAAAAAAD/4AAAB///////////////wAAAAAAP///+AAH////////////////AAAAH/////////////////////////8AD////////////////////////////w//////////////////////////////D/////////////////////////////8P/////////////////////////////w//////////////////////////////D/////////////////////////////8P/////////////////////////////w";
 const LAND = Uint8Array.from(atob(LAND_B64), (c) => c.charCodeAt(0));
 function isLand(lat, lon) {
@@ -52,52 +40,49 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
-const CONFIG = { color: "#3CF08A", points: 3400, total: 7600 };
-const canvas = document.getElementById("earth");
-const ctx = canvas.getContext("2d");
-const AC = new AbortController();
-let raf = 0, t0 = null, onSize = () => {};
-const GL = "01{}[]()<>=+-*/;:#$%&";
-const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const lerp = (a, b, t) => a + (b - a) * t;
-const resize = () => { const dpr = window.devicePixelRatio || 1; canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); onSize(); };
-const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
-canvas.addEventListener("click", () => { t0 = null; }, { signal: AC.signal });
-const loop = (now) => {
-  raf = requestAnimationFrame(loop);
-  if (t0 === null) t0 = now;
-  const t = (now - t0) % CONFIG.total;
-  draw(t, canvas.clientWidth, canvas.clientHeight);
-};
-const pts = earthPoints(CONFIG.points);
-const items = pts.filter((p) => p.land || Math.random() < 0.22).map((p) => {
-  const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), d = 2.6 + Math.random() * 3.4;
-  return { p, sx: Math.sin(b) * Math.cos(a) * d, sy: Math.cos(b) * d, sz: Math.sin(b) * Math.sin(a) * d, delay: Math.random() * 2600, ch: GL[(Math.random() * GL.length) | 0] };
-});
-const draw = (t, w, h) => {
-  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
-  ctx.fillStyle = "#050706"; ctx.fillRect(0, 0, w, h);
-  const out = 1 - seg(t, 6700, 7500);
-  const v = makeView(t * 0.00028, 0.38, 4, cx, cy, r * 3);
-  ctx.font = Math.max(8, r * 0.05) + "px ui-monospace, Menlo, Consolas, monospace";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = CONFIG.color;
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i], k = ease(seg(t, it.delay, it.delay + 2400));
-    const s = project(lerp(it.sx, it.p.x, k), lerp(it.sy, it.p.y, k), lerp(it.sz, it.p.z, k), v);
-    if (k >= 1 && s[2] < v.horizon) continue;
-    const depth = Math.max(0.3, Math.min(1, 0.5 + s[2] * 0.5));
-    ctx.globalAlpha = out * (0.12 + 0.78 * k) * depth * (it.p.land ? 1 : 0.5);
-    if (k < 1 && Math.random() < 0.05) it.ch = GL[(Math.random() * GL.length) | 0];
-    ctx.fillText(it.ch, s[0], s[1]);
-  }
-  const tt = seg(t, 5000, 5900) * out;
-  ctx.globalAlpha = tt; ctx.fillStyle = "#E4ECE6";
-  ctx.font = "700 " + Math.max(16, r * 0.18) + "px ui-monospace, Menlo, Consolas, monospace";
-  ctx.fillText("LIVE.", cx, cy + r * 1.38 - (1 - tt) * 10);
-  ctx.globalAlpha = 1;
-};
-raf = requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+export default function EarthWave() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const CONFIG = { color: "#3CF08A", points: 4200, total: 600000, amp: 0.02, speed: 0.1 };
+    const ctx = canvas.getContext("2d");
+    const AC = new AbortController();
+    let raf = 0, t0 = null, onSize = () => {};
+    const GL = "01{}[]()<>=+-*/;:#$%&";
+    const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const resize = () => { const dpr = window.devicePixelRatio || 1; canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); onSize(); };
+    const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+    canvas.addEventListener("click", () => { t0 = null; }, { signal: AC.signal });
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      if (t0 === null) t0 = now;
+      const t = (now - t0) % CONFIG.total;
+      draw(t, canvas.clientWidth, canvas.clientHeight);
+    };
+    const pts = earthPoints(CONFIG.points);
+    const draw = (t, w, h) => {
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.36, ct = t / 1000;
+      ctx.fillStyle = "#050706"; ctx.fillRect(0, 0, w, h);
+      const v = makeView(ct * CONFIG.speed, 0.38, 4, cx, cy, r * 3);
+      ctx.font = Math.max(8, r * 0.045) + "px ui-monospace, Menlo, Consolas, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = CONFIG.color;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (!p.land && i % 3) continue;
+        const wave = Math.sin(p.lat * 0.11 - ct * 1.6), k = 1 + CONFIG.amp * wave * (p.land ? 1 : 0.5);
+        const s = project(p.x * k, p.y * k, p.z * k, v);
+        if (s[2] < v.horizon) continue;
+        const crest = Math.max(0, wave);
+        ctx.globalAlpha = (p.land ? 0.25 : 0.07) + crest * (p.land ? 0.65 : 0.2) + Math.max(0, s[2]) * 0.1;
+        ctx.fillText(GL[(i + Math.floor(ct * 3 * (1 + crest))) % GL.length], s[0], s[1]);
+      }
+      ctx.globalAlpha = 1;
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); AC.abort(); };
+  }, []);
+  return <canvas ref={ref} style={{ display: "block", width: "100%", height: "100%", cursor: "pointer" }} />;
+}

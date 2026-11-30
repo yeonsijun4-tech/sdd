@@ -40,11 +40,11 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
-export default function IntroRain() {
+export default function IntroBloom() {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
-    const CONFIG = { color: "#3CF08A", points: 3400, total: 9000, cell: 13, word: "LIVE." };
+    const CONFIG = { color: "#3CF08A", points: 3600, total: 7800 };
     const ctx = canvas.getContext("2d");
     const AC = new AbortController();
     let raf = 0, t0 = null, onSize = () => {};
@@ -62,61 +62,36 @@ export default function IntroRain() {
       draw(t, canvas.clientWidth, canvas.clientHeight);
     };
     const pts = earthPoints(CONFIG.points);
-    let cols = 0, rows = 0, mask = [], cols_ = [], seed = [];
-    onSize = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      cols = Math.max(1, Math.ceil(w / CONFIG.cell)); rows = Math.max(1, Math.ceil(h / CONFIG.cell));
-      const m = document.createElement("canvas"); m.width = cols; m.height = rows;
-      const c = m.getContext("2d");
-      c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
-      c.font = "800 " + Math.min(rows * 0.5, (cols / CONFIG.word.length) * 1.5) + "px ui-monospace, Menlo, Consolas, monospace";
-      c.fillText(CONFIG.word, cols / 2, rows / 2);
-      const d = c.getImageData(0, 0, cols, rows).data;
-      mask = new Uint8Array(cols * rows);
-      for (let i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-      cols_ = Array.from({ length: cols }, () => ({ delay: Math.random() * 1500, dur: 2000 + Math.random() * 1400 }));
-      seed = Array.from({ length: cols * rows }, () => (Math.random() * GL.length) | 0);
-    };
-    onSize();
+    const items = pts.filter((p) => p.land || Math.random() < 0.3).map((p) => ({ p, d: Math.hypot(p.x - 0.2, p.y - 0.1, p.z - 1) * 520 + Math.random() * 260 }));
     const draw = (t, w, h) => {
-      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.31;
       ctx.fillStyle = "#050706"; ctx.fillRect(0, 0, w, h);
-      const out = 1 - seg(t, 8200, 8900);
-      const zoom = ease(seg(t, 200, 2800));
-      const gfade = 1 - seg(t, 1800, 3000);
-      if (gfade > 0) {
-        const dist = lerp(4, 1.12, zoom), v = makeView(t * 0.0006, 0.38 - zoom * 0.2, dist, cx, cy, r * 3);
-        ctx.fillStyle = CONFIG.color;
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          if (!p.land && i % 3) continue;
-          const s = project(p.x, p.y, p.z, v);
-          if (s[2] < v.horizon) continue;
-          ctx.globalAlpha = gfade * (p.land ? 0.3 + 0.5 * Math.max(0, s[2]) : 0.08);
-          const z = 2 + zoom * 4;
-          ctx.fillRect(s[0] - z / 2, s[1] - z / 2, z, z);
-        }
+      const out = 1 - seg(t, 6900, 7700);
+      const v = makeView(0.2 + t * 0.00022, 0.38, 4, cx, cy, r * 3);
+      const sr = (r * 3) / Math.sqrt(15);
+      const pulse = seg(t, 300, 2600);
+      ctx.strokeStyle = CONFIG.color; ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        const q = seg(t, 300 + i * 420, 2200 + i * 420);
+        if (q <= 0 || q >= 1) continue;
+        ctx.globalAlpha = (1 - q) * 0.5 * out;
+        ctx.beginPath(); ctx.arc(cx, cy, sr * (0.1 + q * 1.15), 0, Math.PI * 2); ctx.stroke();
       }
-      const cs = CONFIG.cell, rs = seg(t, 2300, 7000);
-      ctx.font = cs * 0.9 + "px ui-monospace, Menlo, Consolas, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const bucket = Math.floor(t / 90);
-      for (let c = 0; c < cols; c++) {
-        const col = cols_[c], head = ((t - 2300 - col.delay) / col.dur) * (rows + 18);
-        if (head < 0) continue;
-        const lo = Math.max(0, Math.floor(head - 16)), hi = Math.min(rows - 1, Math.floor(head));
-        for (let r2 = lo; r2 <= hi; r2++) {
-          const k = 1 - (head - r2) / 16, lit = mask[r2 * cols + c];
-          ctx.fillStyle = lit ? "#c9ffe0" : CONFIG.color;
-          ctx.globalAlpha = out * (lit ? 1 : k * k * 0.55);
-          ctx.fillText(GL[(seed[r2 * cols + c] + bucket * (lit ? 0 : 1)) % GL.length], c * cs + cs / 2, r2 * cs + cs / 2);
-        }
-        if (head > rows) {
-          for (let r2 = 0; r2 < rows; r2++) if (mask[r2 * cols + c]) {
-            ctx.fillStyle = "#c9ffe0"; ctx.globalAlpha = out * Math.min(1, (head - rows) / 6);
-            ctx.fillText(GL[seed[r2 * cols + c]], c * cs + cs / 2, r2 * cs + cs / 2);
-          }
-        }
+      ctx.fillStyle = CONFIG.color;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], k = ease(seg(t, 500 + it.d, 500 + it.d + 1300));
+        if (k <= 0) continue;
+        const e = 0.04 + 0.96 * k;
+        const s = project(it.p.x * e, it.p.y * e, it.p.z * e, v);
+        if (s[2] < v.horizon * e) continue;
+        const sz = 1.2 + k * 1.2 + (1 - k) * 2;
+        ctx.globalAlpha = out * Math.min(1, k * 1.4) * (it.p.land ? 0.8 : 0.35);
+        ctx.fillRect(s[0] - sz / 2, s[1] - sz / 2, sz, sz);
       }
+      const tt = seg(t, 4300, 5200) * out;
+      ctx.globalAlpha = tt; ctx.fillStyle = "#ece9e2"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "500 " + Math.max(18, r * 0.2) + 'px "Iowan Old Style", Palatino, Georgia, serif';
+      ctx.fillText("LIVE.", cx, cy + r * 1.3 - (1 - tt) * 10);
       ctx.globalAlpha = 1;
     };
     raf = requestAnimationFrame(loop);

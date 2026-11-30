@@ -1,0 +1,1 @@
+{"id": "intro-bloom", "name": "Bloom", "desc": "Points bloom out from one spot in ripples until they form an Earth, then the title appears. Click to replay.", "tags": ["intro", "globe"], "order": 13, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

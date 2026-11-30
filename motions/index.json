@@ -16,7 +16,8 @@
     "js",
     "react"
    ],
-   "preview": "js.html"
+   "preview": "js.html",
+   "cat": "intro"
   },
   {
    "id": "code-earth",
@@ -32,7 +33,8 @@
     "js",
     "react"
    ],
-   "preview": "js.html"
+   "preview": "js.html",
+   "cat": "earth"
   },
   {
    "id": "earth-link",
@@ -49,7 +51,8 @@
     "js",
     "react"
    ],
-   "preview": "js.html"
+   "preview": "js.html",
+   "cat": "earth"
   },
   {
    "id": "earth-night",
@@ -66,7 +69,8 @@
     "js",
     "react"
    ],
-   "preview": "js.html"
+   "preview": "js.html",
+   "cat": "earth"
   }
  ]
 }

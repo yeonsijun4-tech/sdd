@@ -15,6 +15,9 @@
   .mtop { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .mtop h1 { font: 700 26px var(--mono, ui-monospace, monospace); margin: 0; letter-spacing: .06em; }
   .mtop span { color: #86928B; font: 12px ui-monospace, monospace; }
+  .cats { display: flex; gap: 0; margin: 20px 0 0; border-bottom: 1px solid #18221C; }
+  .cat { font: 700 13px ui-monospace, monospace; letter-spacing: .1em; color: #86928B; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 18px; margin-bottom: -1px; cursor: pointer; }
+  .cat.on { color: #3CF08A; border-bottom-color: #3CF08A; }
   .filters { display: flex; gap: 6px; margin: 18px 0; flex-wrap: wrap; }
   .chip { font: 12px ui-monospace, monospace; color: #86928B; background: #0B100D; border: 1px solid #18221C; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
   .chip.on { color: #3CF08A; border-color: rgba(60,240,138,.55); }
@@ -41,13 +44,27 @@
 <main class="mwrap">
   <a class="back" href="../index.html">← LIVE.</a>
   <div class="mtop"><h1>MOTIONS</h1><span id="count"></span><span>MIT License · <a href="LICENSE" style="color:#86928B">LICENSE</a></span></div>
+  <div class="cats" id="cats"></div>
   <div class="filters" id="filters"></div>
   <div id="list"></div>
 </main>
 <script>
 const LANGS = { css: ["HTML+CSS", "css.html"], js: ["JavaScript", "js.html"], react: ["React", "react.jsx"] };
-let filter = null, data = [];
+let filter = null, cat = "earth", data = [];
+const CATS = [["earth", "EARTH"], ["intro", "INTRO"]];
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+function renderCats() {
+  const c = document.getElementById("cats");
+  c.innerHTML = "";
+  CATS.forEach(([k, label]) => {
+    const n = data.filter((m) => m.cat === k).length;
+    const b = document.createElement("button");
+    b.className = "cat" + (cat === k ? " on" : ""); b.textContent = `${label} ${n}`;
+    b.onclick = () => { cat = k; renderCats(); renderList(); };
+    c.appendChild(b);
+  });
+}
 
 function renderFilters() {
   const f = document.getElementById("filters");
@@ -91,7 +108,7 @@ function watchCode(pre) {
 function renderList() {
   const list = document.getElementById("list");
   list.innerHTML = "";
-  data.filter((m) => !filter || m.langs.includes(filter)).forEach((m) => {
+  data.filter((m) => m.cat === cat && (!filter || m.langs.includes(filter))).forEach((m) => {
     const el = document.createElement("article");
     el.className = "motion"; el.id = m.id;
     el.innerHTML = `
@@ -126,7 +143,9 @@ function renderList() {
 fetch("index.json").then((r) => r.json()).then((j) => {
   data = j.motions;
   document.getElementById("count").textContent = `${data.length} MOTIONS`;
-  renderFilters(); renderList();
+  const hm = location.hash && data.find((m) => "#" + m.id === location.hash);
+  if (hm) cat = hm.cat;
+  renderCats(); renderFilters(); renderList();
   if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
 });
 </script>

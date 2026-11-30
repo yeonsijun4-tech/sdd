@@ -1,1 +1,1 @@
-{"id": "code-earth", "name": "Code Earth", "desc": "A 3D Earth drawn in random code glyphs. The glyphs keep changing; drag to spin it.", "tags": ["globe", "canvas", "3d"], "order": 2, "langs": ["js", "react"], "preview": "js.html"}
+{"id": "code-earth", "name": "Code Earth", "desc": "A 3D Earth drawn in random code glyphs. The glyphs keep changing; drag to spin it.", "tags": ["globe", "canvas", "3d"], "order": 2, "langs": ["js", "react"], "preview": "js.html", "cat": "earth"}

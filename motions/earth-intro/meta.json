@@ -1,1 +1,1 @@
-{"id": "earth-intro", "name": "Earth Intro", "desc": "The Earth spins, closes in on one spot and breaks through the surface into the next screen. Click to skip.", "tags": ["intro", "globe", "transition"], "order": 1, "langs": ["js", "react"], "preview": "js.html"}
+{"id": "earth-intro", "name": "Earth Intro", "desc": "The Earth spins, closes in on one spot and breaks through the surface into the next screen. Click to skip.", "tags": ["intro", "globe", "transition"], "order": 1, "langs": ["js", "react"], "preview": "js.html", "cat": "intro"}

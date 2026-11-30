@@ -1,1 +1,1 @@
-{"id": "terminal-type", "name": "Terminal Type", "desc": "터미널 로그가 한 줄씩 타이핑되고 커서가 깜빡여요.", "tags": ["text", "terminal", "css"], "order": 6, "langs": ["css", "js", "react"], "preview": "js.html"}
+{"id": "terminal-type", "name": "Terminal Type", "desc": "Terminal logs type out line by line with a blinking cursor.", "tags": ["text", "terminal", "css"], "order": 6, "langs": ["css", "js", "react"], "preview": "js.html"}

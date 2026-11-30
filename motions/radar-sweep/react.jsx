@@ -48,5 +48,5 @@ export default function RadarSweep({ blips = [], color = "60,240,138", period = 
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [color, period, rings]);
 
-  return <canvas ref={ref} role="img" aria-label="레이더" style={{ display: "block", width: "100%", height: "100%", ...style }} />;
+  return <canvas ref={ref} role="img" aria-label="Radar" style={{ display: "block", width: "100%", height: "100%", ...style }} />;
 }

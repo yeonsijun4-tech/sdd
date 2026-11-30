@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#050706" />
-<meta name="description" content="LIVE. 오픈 모션 라이브러리 — 실제로 돌려 보고 HTML+CSS · JavaScript · React 코드를 복사하세요. MIT License." />
+<meta name="description" content="LIVE. open motion library. Run each motion and copy the HTML+CSS, JavaScript or React code. MIT License." />
 <link rel="icon" href="../images/live-icon.svg" type="image/svg+xml" />
 <title>MOTIONS | LIVE.</title>
 <link rel="stylesheet" href="../assets/live.css" />
@@ -65,7 +65,7 @@ function renderList() {
     el.innerHTML = `
       <div class="mhead"><h2>${esc(m.name)}</h2></div>
       <p style="margin:-6px 16px 12px;color:#86928B;font-size:13px">${esc(m.desc)}</p>
-      <div class="stage"><iframe loading="lazy" title="${esc(m.name)} 미리보기" src="${m.id}/${m.preview}"></iframe><button class="btn-g" data-replay>↻</button></div>
+      <div class="stage"><iframe loading="lazy" title="${esc(m.name)} preview" src="${m.id}/${m.preview}"></iframe><button class="btn-g" data-replay>↻</button></div>
       <div class="tabs"></div>
       <div class="code"><pre><code>…</code></pre><button class="btn-s copy">COPY</button></div>
       <div class="lic">MIT License · © 2026 CSRIFT</div>`;
@@ -96,5 +96,7 @@ fetch("index.json").then((r) => r.json()).then((j) => {
   if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
 });
 </script>
+<link rel="stylesheet" href="../assets/onboard.css" />
+<script src="../assets/onboard.js" data-mode="gate" data-base="../"></script>
 </body>
 </html>

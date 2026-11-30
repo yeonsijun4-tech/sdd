@@ -1,5 +1,5 @@
 const COLORS = { ok: "#3CF08A", sync: "#3CF08A", warn: "#F2A541", error: "#FF5A4E" };
-const LABELS = { ok: "정상", sync: "동기화 중", warn: "경고", error: "끊김" };
+const LABELS = { ok: "Online", sync: "Syncing", warn: "Partial", error: "No signal" };
 const CSS = `@keyframes live-lamp-blink{from{opacity:1}to{opacity:.2}}
 @media (prefers-reduced-motion: reduce){.live-lamp-sync{animation:none!important;opacity:.6}}`;
 

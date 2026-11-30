@@ -1,1 +1,1 @@
-{"id": "status-lamp", "name": "Status Lamp", "desc": "상태 표시등. 정상·동기화·경고·끊김 네 가지.", "tags": ["indicator", "css"], "order": 5, "langs": ["css", "react"], "preview": "css.html"}
+{"id": "status-lamp", "name": "Status Lamp", "desc": "Status lamps in four states: online, sync, partial and no signal.", "tags": ["indicator", "css"], "order": 5, "langs": ["css", "react"], "preview": "css.html"}

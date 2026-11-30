@@ -5,7 +5,7 @@
   {
    "id": "earth-intro",
    "name": "Earth Intro",
-   "desc": "지구가 돌다가 한 지점으로 다가가고, 표면을 뚫고 다음 화면으로 들어가요. 누르면 건너뛰어요.",
+   "desc": "The Earth spins, closes in on one spot and breaks through the surface into the next screen. Click to skip.",
    "tags": [
     "intro",
     "globe",
@@ -21,7 +21,7 @@
   {
    "id": "code-earth",
    "name": "Code Earth",
-   "desc": "무작위 코드 문자로 그린 3D 지구. 글자가 계속 바뀌고, 끌면 돌아가요.",
+   "desc": "A 3D Earth drawn in random code glyphs. The glyphs keep changing; drag to spin it.",
    "tags": [
     "globe",
     "canvas",
@@ -37,7 +37,7 @@
   {
    "id": "assemble-text",
    "name": "Assemble Text",
-   "desc": "무작위 코드 글자가 하나씩 제자리를 찾아 문장이 맞춰져요.",
+   "desc": "Random code glyphs find their places one by one until the sentence lines up.",
    "tags": [
     "text",
     "decode"
@@ -52,7 +52,7 @@
   {
    "id": "radar-sweep",
    "name": "Radar Sweep",
-   "desc": "도는 레이더 선이 지나가면 점이 밝아졌다가 서서히 사라져요.",
+   "desc": "Dots light up as the radar line passes, then slowly fade.",
    "tags": [
     "radar",
     "css",
@@ -69,7 +69,7 @@
   {
    "id": "status-lamp",
    "name": "Status Lamp",
-   "desc": "상태 표시등. 정상·동기화·경고·끊김 네 가지.",
+   "desc": "Status lamps in four states: online, sync, partial and no signal.",
    "tags": [
     "indicator",
     "css"
@@ -84,7 +84,7 @@
   {
    "id": "terminal-type",
    "name": "Terminal Type",
-   "desc": "터미널 로그가 한 줄씩 타이핑되고 커서가 깜빡여요.",
+   "desc": "Terminal logs type out line by line with a blinking cursor.",
    "tags": [
     "text",
     "terminal",
@@ -101,7 +101,7 @@
   {
    "id": "iris-reveal",
    "name": "Iris Reveal",
-   "desc": "가운데부터 원형으로 열리며 다음 화면이 드러나는 전환. 가장자리에 얇은 초록 선.",
+   "desc": "A transition that opens in a circle from the center, with a thin green rim.",
    "tags": [
     "transition",
     "css"
@@ -116,7 +116,7 @@
   {
    "id": "grid-scan",
    "name": "Grid Scan",
-   "desc": "아주 옅은 격자 배경 위로 스캔선이 천천히 지나가요.",
+   "desc": "A scan line drifts slowly across a faint grid background.",
    "tags": [
     "background",
     "css"

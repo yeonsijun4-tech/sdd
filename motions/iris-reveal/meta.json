@@ -1,1 +1,1 @@
-{"id": "iris-reveal", "name": "Iris Reveal", "desc": "가운데부터 원형으로 열리며 다음 화면이 드러나는 전환. 가장자리에 얇은 초록 선.", "tags": ["transition", "css"], "order": 7, "langs": ["css", "react"], "preview": "css.html"}
+{"id": "iris-reveal", "name": "Iris Reveal", "desc": "A transition that opens in a circle from the center, with a thin green rim.", "tags": ["transition", "css"], "order": 7, "langs": ["css", "react"], "preview": "css.html"}

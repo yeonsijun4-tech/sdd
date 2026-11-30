@@ -178,7 +178,7 @@ export default function EarthIntro({ children, onDone, total = 4700, pass: passA
         <canvas
           ref={canvasRef}
           onClick={() => { skipRef.current = true; }}
-          aria-label="인트로, 누르면 건너뛰어요"
+          aria-label="Intro, click to skip"
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", cursor: "pointer" }}
         />
       )}

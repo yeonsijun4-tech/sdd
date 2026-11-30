@@ -12,9 +12,8 @@
 <body>
 <canvas id="radar" role="img" aria-label="레이더"></canvas>
 <script>
-/* Radar Sweep — LIVE. Motion · MIT License · © 2026 CSRIFT */
 const CONFIG = { color: "60,240,138", period: 4000, rings: 4 };
-// 점: 방위(도, 위쪽 0·시계방향), 거리(0~1), 이름
+
 const BLIPS = [
   { bearing: 45, dist: 0.55, label: "A01" },
   { bearing: 236, dist: 0.7, label: "B17" },
@@ -45,14 +44,14 @@ function frame(t) {
   ctx.strokeStyle = C(0.12);
   ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
 
-  const sweep = ((t % CONFIG.period) / CONFIG.period) * 360; // 위쪽 0도, 시계방향
+  const sweep = ((t % CONFIG.period) / CONFIG.period) * 360;
   const g = ctx.createConicGradient((sweep - 90 - 60) * Math.PI / 180, cx, cy);
   g.addColorStop(0, C(0)); g.addColorStop(60 / 360, C(0.25)); g.addColorStop(60 / 360 + 0.0001, C(0)); g.addColorStop(1, C(0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 
   ctx.font = "9px ui-monospace, Menlo, Consolas, monospace";
   for (const b of BLIPS) {
-    const since = ((sweep - b.bearing + 360) % 360) / 360; // 선이 지나간 뒤 경과(0~1바퀴)
+    const since = ((sweep - b.bearing + 360) % 360) / 360;
     const a = Math.max(0.15, 1 - since * 1.4);
     const ang = (b.bearing - 90) * Math.PI / 180;
     const x = cx + Math.cos(ang) * b.dist * r, y = cy + Math.sin(ang) * b.dist * r;

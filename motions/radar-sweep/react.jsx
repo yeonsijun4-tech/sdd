@@ -1,7 +1,3 @@
-/* Radar Sweep — LIVE. Motion · MIT License · © 2026 CSRIFT
- * 사용: <RadarSweep blips={[{ bearing: 45, dist: 0.55, label: "A01" }]} />
- * bearing: 위쪽 0도·시계방향, dist: 0~1
- */
 import { useEffect, useRef } from "react";
 
 export default function RadarSweep({ blips = [], color = "60,240,138", period = 4000, rings = 4, style }) {

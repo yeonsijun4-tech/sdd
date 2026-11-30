@@ -1,7 +1,3 @@
-/* Iris Reveal — LIVE. Motion · MIT License · © 2026 CSRIFT
- * 사용: 화면을 바꿀 때 key를 바꾸면 새 화면이 원형으로 열려요.
- *   <IrisReveal key={route}><Page /></IrisReveal>
- */
 const CSS = `
 @keyframes live-iris-open{to{clip-path:circle(75% at 50% 50%);transform:scale(1)}}
 @keyframes live-iris-ring{to{width:150vmax;height:150vmax;opacity:0}}

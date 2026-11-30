@@ -1,6 +1,3 @@
-/* Assemble Text — LIVE. Motion · MIT License · © 2026 CSRIFT
- * 사용: <AssembleText text="WELCOME TO LIVE." />
- */
 import { useEffect, useState } from "react";
 
 const POOL = "01ABCDEF#$%&*<>/\\{}[]";

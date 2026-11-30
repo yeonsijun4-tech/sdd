@@ -1,6 +1,3 @@
-/* Terminal Type — LIVE. Motion · MIT License · © 2026 CSRIFT
- * 사용: <TerminalType lines={["> connect live", "> ok"]} />
- */
 import { useEffect, useState } from "react";
 
 const CSS = "@keyframes live-caret{50%{opacity:0}}";

@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Iris Reveal — LIVE. Motion (MIT)</title>
 <style>
-  /* Iris Reveal — LIVE. Motion · MIT License · © 2026 CSRIFT */
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   .scene { position: fixed; inset: 0; display: grid; place-items: center;
            font: 700 22px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
@@ -18,7 +17,7 @@
     transform: scale(1.12);
     animation: iris-open var(--dur) cubic-bezier(.65, 0, .35, 1) forwards;
   }
-  .iris-ring {                      /* 열리는 가장자리 선 */
+  .iris-ring {
     position: fixed; left: 50%; top: 50%; width: 0; height: 0; border-radius: 50%;
     border: 1.4px solid #3CF08A; transform: translate(-50%, -50%);
     animation: iris-ring var(--dur, 900ms) cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none;
@@ -33,7 +32,6 @@
 <div class="scene to iris" id="next">WELCOME TO LIVE.</div>
 <div class="iris-ring" id="ring"></div>
 <script>
-  // 미리보기용: 2.5초마다 다시 재생(실제로는 화면을 바꿀 때 .iris 클래스만 붙이면 돼요)
   setInterval(() => {
     for (const el of [document.getElementById("next"), document.getElementById("ring")]) {
       el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";

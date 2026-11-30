@@ -1,1 +1,0 @@
-{"id": "earth-pulse", "name": "Earth Pulse", "desc": "Ripples spread from random land points across a code Earth, lighting the glyphs they pass.", "tags": ["globe", "pulse", "canvas", "3d"], "order": 7, "langs": ["js", "react"], "preview": "js.html"}

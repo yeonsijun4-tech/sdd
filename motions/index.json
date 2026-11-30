@@ -52,23 +52,6 @@
    "preview": "js.html"
   },
   {
-   "id": "earth-pulse",
-   "name": "Earth Pulse",
-   "desc": "Ripples spread from random land points across a code Earth, lighting the glyphs they pass.",
-   "tags": [
-    "globe",
-    "pulse",
-    "canvas",
-    "3d"
-   ],
-   "order": 7,
-   "langs": [
-    "js",
-    "react"
-   ],
-   "preview": "js.html"
-  },
-  {
    "id": "earth-night",
    "name": "Earth Night",
    "desc": "A day and night cycle on a code Earth: the night side lights up with city glyphs.",
@@ -79,23 +62,6 @@
     "3d"
    ],
    "order": 8,
-   "langs": [
-    "js",
-    "react"
-   ],
-   "preview": "js.html"
-  },
-  {
-   "id": "earth-grid",
-   "name": "Earth Grid",
-   "desc": "A wireframe code Earth with a scan line that sweeps from pole to pole and lights the grid as it passes.",
-   "tags": [
-    "globe",
-    "grid",
-    "canvas",
-    "3d"
-   ],
-   "order": 9,
    "langs": [
     "js",
     "react"

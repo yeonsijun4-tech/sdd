@@ -56,6 +56,34 @@ function renderFilters() {
   });
 }
 
+function watchCode(pre) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let raf = 0, running = false, stopped = false, visible = false, start = null, i = 0, steps = [];
+  const max = () => Math.max(0, pre.scrollHeight - pre.clientHeight);
+  const plan = () => { const d = Math.min(20, Math.max(6, max() / 80)); return [["down", d], ["hold", 1.5], ["up", 1.2], ["hold", 1.5]]; };
+  const frame = (now) => {
+    if (stopped || !visible) { running = false; return; }
+    if (start === null) start = now;
+    const step = steps[i], p = Math.min(1, (now - start) / (step[1] * 1000)), m = max();
+    if (step[0] === "down") pre.scrollTop = m * p;
+    else if (step[0] === "up") pre.scrollTop = m * (1 - p);
+    if (p >= 1) { start = now; i = (i + 1) % steps.length; if (i === 0) steps = plan(); }
+    raf = requestAnimationFrame(frame);
+  };
+  const begin = () => {
+    cancelAnimationFrame(raf);
+    stopped = false; running = true; i = 0; start = null; steps = plan(); pre.scrollTop = 0;
+    raf = requestAnimationFrame(frame);
+  };
+  const stop = () => { stopped = true; running = false; cancelAnimationFrame(raf); };
+  ["pointerdown", "wheel", "touchstart", "keydown"].forEach((ev) => pre.addEventListener(ev, stop, { passive: true }));
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !stopped && !running) begin();
+  }).observe(pre);
+  pre._restart = () => { if (!stopped) begin(); };
+}
+
 function renderList() {
   const list = document.getElementById("list");
   list.innerHTML = "";
@@ -69,13 +97,15 @@ function renderList() {
       <div class="tabs"></div>
       <div class="code"><pre><code>…</code></pre><button class="btn-s copy">COPY</button></div>
       <div class="lic">MIT License · © 2026 CSRIFT</div>`;
-    const tabs = el.querySelector(".tabs"), code = el.querySelector("code"), copy = el.querySelector(".copy");
+    const tabs = el.querySelector(".tabs"), code = el.querySelector("code"), copy = el.querySelector(".copy"), pre = el.querySelector("pre");
+    watchCode(pre);
     let current = "";
     const show = async (k) => {
       tabs.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.k === k));
       code.textContent = "…";
       current = await (await fetch(`${m.id}/${LANGS[k][1]}`)).text();
       code.textContent = current;
+      if (pre._restart) pre._restart();
     };
     m.langs.forEach((k) => {
       const b = document.createElement("button");

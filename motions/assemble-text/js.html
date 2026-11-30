@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assemble Text — LIVE. Motion (MIT)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050706; display: grid; place-items: center; }
+  .assemble { color: #E4ECE6; font: 700 28px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; white-space: pre; }
+</style>
+</head>
+<body>
+<h1 class="assemble" data-text="WELCOME TO LIVE."></h1>
+<script>
+/* Assemble Text — LIVE. Motion · MIT License · © 2026 CSRIFT */
+const POOL = "01ABCDEF#$%&*<>/\\{}[]";
+
+function assemble(el, text, { perChar = 55, delay = 0, trail = 4, loop = false } = {}) {
+  el.setAttribute("aria-label", text);
+  let settled = 0, last = 0, started = performance.now() + delay;
+  function tick(now) {
+    if (now >= started) {
+      if (now - last >= perChar && settled < text.length) { settled++; last = now; }
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (i < settled || c === " ") out += c;
+        else if (i < settled + trail) out += POOL[(Math.random() * POOL.length) | 0];
+        else out += " ";
+      }
+      el.textContent = out;
+    }
+    if (settled < text.length) requestAnimationFrame(tick);
+    else if (loop) setTimeout(() => { settled = 0; started = performance.now(); requestAnimationFrame(tick); }, 1600);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll(".assemble").forEach((el) => assemble(el, el.dataset.text, { loop: true }));
+</script>
+</body>
+</html>

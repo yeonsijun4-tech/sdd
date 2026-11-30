@@ -1,0 +1,1 @@
+{"id": "radar-sweep", "name": "Radar Sweep", "desc": "도는 레이더 선이 지나가면 점이 밝아졌다가 서서히 사라져요.", "tags": ["radar", "css", "canvas"], "order": 4, "langs": ["css", "js", "react"], "preview": "js.html"}

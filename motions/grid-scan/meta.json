@@ -1,0 +1,1 @@
+{"id": "grid-scan", "name": "Grid Scan", "desc": "아주 옅은 격자 배경 위로 스캔선이 천천히 지나가요.", "tags": ["background", "css"], "order": 8, "langs": ["css", "react"], "preview": "css.html"}

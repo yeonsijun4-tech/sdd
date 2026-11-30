@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Terminal Type (JS) — LIVE. Motion (MIT)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050706; display: grid; place-items: center; }
+  #term { font: 14px/1.7 ui-monospace, Menlo, Consolas, monospace; color: #3CF08A; white-space: pre; min-width: 22ch; }
+  .caret { display: inline-block; width: .6em; background: currentColor; animation: caret .8s step-end infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="term" role="log" aria-live="polite"></div>
+<script>
+/* Terminal Type — LIVE. Motion · MIT License · © 2026 CSRIFT */
+const LINES = ["> connect live", "> handshake ....... ok", "> signal ......... 98%", "> WELCOME TO LIVE."];
+
+async function typeLines(el, lines, { perChar = 40, pause = 350, loop = true } = {}) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  do {
+    el.textContent = "";
+    const caret = document.createElement("span");
+    caret.className = "caret"; caret.textContent = " ";
+    for (const line of lines) {
+      const row = document.createElement("div");
+      el.appendChild(row);
+      for (let i = 1; i <= line.length; i++) {
+        row.textContent = line.slice(0, i);
+        row.appendChild(caret);
+        await wait(perChar);
+      }
+      await wait(pause);
+    }
+    if (loop) await wait(2000);
+  } while (loop);
+}
+typeLines(document.getElementById("term"), LINES);
+</script>
+</body>
+</html>

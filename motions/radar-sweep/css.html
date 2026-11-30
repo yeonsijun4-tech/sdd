@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Radar Sweep (CSS) — LIVE. Motion (MIT)</title>
+<style>
+  /* Radar Sweep — LIVE. Motion · MIT License · © 2026 CSRIFT */
+  html, body { margin: 0; height: 100%; background: #050706; display: grid; place-items: center; }
+  .radar {
+    --c: 60, 240, 138;          /* 초록(RGB) */
+    --period: 4s;               /* 한 바퀴 시간 */
+    position: relative; width: min(80vmin, 360px); aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 24.6%, rgba(var(--c), .16) 25%, transparent 25.4%,
+                              transparent 49.6%, rgba(var(--c), .16) 50%, transparent 50.4%,
+                              transparent 74.6%, rgba(var(--c), .16) 75%, transparent 75.4%),
+      linear-gradient(transparent 49.8%, rgba(var(--c), .12) 50%, transparent 50.2%),
+      linear-gradient(90deg, transparent 49.8%, rgba(var(--c), .12) 50%, transparent 50.2%),
+      #0B100D;
+    box-shadow: inset 0 0 0 1px rgba(var(--c), .35);
+    overflow: hidden;
+  }
+  .radar::before {               /* 도는 선 */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(var(--c), .28) 360deg); /* 밝은 끝이 앞, 꼬리가 뒤 */
+    animation: radar-spin var(--period) linear infinite;
+  }
+  .blip {                        /* 점: --a = 방위(도). 선이 지나는 순간 밝아져요 */
+    position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%;
+    background: rgb(var(--c)); opacity: .15;
+    animation: radar-blip var(--period) linear infinite;
+    animation-delay: calc(var(--a) / 360 * var(--period));
+  }
+  @keyframes radar-spin { to { transform: rotate(360deg); } }
+  @keyframes radar-blip { 0% { opacity: 1; } 70% { opacity: .15; } 100% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) { .radar::before, .blip { animation: none; } }
+</style>
+</head>
+<body>
+<div class="radar" role="img" aria-label="레이더">
+  <!-- 각 점: left/top = 위치, --a = 중심에서 본 방위(위쪽 0도, 시계방향) -->
+  <i class="blip" style="left:68%; top:30%; --a: 45"></i>
+  <i class="blip" style="left:28%; top:62%; --a: 236"></i>
+  <i class="blip" style="left:56%; top:80%; --a: 162"></i>
+  <i class="blip" style="left:20%; top:26%; --a: 312"></i>
+</div>
+</body>
+</html>

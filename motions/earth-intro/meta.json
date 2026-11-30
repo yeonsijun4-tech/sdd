@@ -1,0 +1,1 @@
+{"id": "earth-intro", "name": "Earth Intro", "desc": "지구가 돌다가 한 지점으로 다가가고, 표면을 뚫고 다음 화면으로 들어가요. 누르면 건너뛰어요.", "tags": ["intro", "globe", "transition"], "order": 1, "langs": ["js", "react"], "preview": "js.html"}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#050706" />
+<meta name="description" content="LIVE. 오픈 모션 라이브러리 — 실제로 돌려 보고 HTML+CSS · JavaScript · React 코드를 복사하세요. MIT License." />
+<link rel="icon" href="../images/live-icon.svg" type="image/svg+xml" />
+<title>MOTIONS | LIVE.</title>
+<link rel="stylesheet" href="../assets/live.css" />
+<style>
+  .mwrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  .mtop { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .mtop h1 { font: 700 26px var(--mono, ui-monospace, monospace); margin: 0; letter-spacing: .06em; }
+  .mtop span { color: #86928B; font: 12px ui-monospace, monospace; }
+  .filters { display: flex; gap: 6px; margin: 18px 0; flex-wrap: wrap; }
+  .chip { font: 12px ui-monospace, monospace; color: #86928B; background: #0B100D; border: 1px solid #18221C; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  .chip.on { color: #3CF08A; border-color: rgba(60,240,138,.55); }
+  .motion { border: 1px solid #18221C; border-radius: 14px; background: #0B100D; margin: 18px 0; overflow: hidden; scroll-margin-top: 20px; }
+  .mhead { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+  .mhead h2 { font: 700 16px ui-monospace, monospace; margin: 0; flex: 1; }
+  .mhead p { margin: 0; color: #86928B; font-size: 13px; }
+  .stage { position: relative; height: 340px; background: #050706; border-top: 1px solid #18221C; border-bottom: 1px solid #18221C; }
+  .stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .stage button { position: absolute; top: 8px; right: 8px; }
+  .tabs { display: flex; gap: 6px; padding: 12px 16px 0; flex-wrap: wrap; }
+  .code { position: relative; margin: 10px 16px 16px; }
+  .code pre { margin: 0; max-height: 360px; overflow: auto; background: #050706; border: 1px solid #18221C; border-radius: 10px; padding: 14px; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #E4ECE6; white-space: pre; }
+  .code .copy { position: absolute; top: 8px; right: 10px; }
+  .btn-s { font: 12px ui-monospace, monospace; color: #050706; background: #3CF08A; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  .btn-g { font: 12px ui-monospace, monospace; color: #E4ECE6; background: rgba(5,7,6,.8); border: 1px solid #18221C; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  .lic { color: #86928B; font: 11px ui-monospace, monospace; padding: 0 16px 14px; }
+  .back { color: #86928B; text-decoration: none; font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main class="mwrap">
+  <a class="back" href="../index.html">← LIVE.</a>
+  <div class="mtop"><h1>MOTIONS</h1><span id="count"></span><span>MIT License · <a href="LICENSE" style="color:#86928B">LICENSE</a></span></div>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</main>
+<script>
+const LANGS = { css: ["HTML+CSS", "css.html"], js: ["JavaScript", "js.html"], react: ["React", "react.jsx"] };
+let filter = null, data = [];
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+function renderFilters() {
+  const f = document.getElementById("filters");
+  f.innerHTML = "";
+  [[null, "ALL"], ...Object.entries(LANGS).map(([k, v]) => [k, v[0].toUpperCase()])].forEach(([k, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (filter === k ? " on" : ""); b.textContent = label;
+    b.onclick = () => { filter = filter === k ? null : k; renderFilters(); renderList(); };
+    f.appendChild(b);
+  });
+}
+
+function renderList() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  data.filter((m) => !filter || m.langs.includes(filter)).forEach((m) => {
+    const el = document.createElement("article");
+    el.className = "motion"; el.id = m.id;
+    el.innerHTML = `
+      <div class="mhead"><h2>${esc(m.name)}</h2></div>
+      <p style="margin:-6px 16px 12px;color:#86928B;font-size:13px">${esc(m.desc)}</p>
+      <div class="stage"><iframe loading="lazy" title="${esc(m.name)} 미리보기" src="${m.id}/${m.preview}"></iframe><button class="btn-g" data-replay>↻</button></div>
+      <div class="tabs"></div>
+      <div class="code"><pre><code>…</code></pre><button class="btn-s copy">COPY</button></div>
+      <div class="lic">MIT License · © 2026 CSRIFT</div>`;
+    const tabs = el.querySelector(".tabs"), code = el.querySelector("code"), copy = el.querySelector(".copy");
+    let current = "";
+    const show = async (k) => {
+      tabs.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.k === k));
+      code.textContent = "…";
+      current = await (await fetch(`${m.id}/${LANGS[k][1]}`)).text();
+      code.textContent = current;
+    };
+    m.langs.forEach((k) => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.dataset.k = k; b.textContent = LANGS[k][0]; b.onclick = () => show(k);
+      tabs.appendChild(b);
+    });
+    copy.onclick = async () => { await navigator.clipboard.writeText(current); copy.textContent = "COPIED"; setTimeout(() => (copy.textContent = "COPY"), 1400); };
+    el.querySelector("[data-replay]").onclick = () => { const f = el.querySelector("iframe"); f.src = f.src; };
+    show(m.langs.includes("react") ? "react" : m.langs[0]);
+    list.appendChild(el);
+  });
+}
+
+fetch("index.json").then((r) => r.json()).then((j) => {
+  data = j.motions;
+  document.getElementById("count").textContent = `${data.length} MOTIONS`;
+  renderFilters(); renderList();
+  if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+});
+</script>
+</body>
+</html>

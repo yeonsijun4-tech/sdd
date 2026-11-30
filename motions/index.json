@@ -1,0 +1,132 @@
+{
+ "license": "MIT",
+ "author": "CSRIFT",
+ "motions": [
+  {
+   "id": "earth-intro",
+   "name": "Earth Intro",
+   "desc": "지구가 돌다가 한 지점으로 다가가고, 표면을 뚫고 다음 화면으로 들어가요. 누르면 건너뛰어요.",
+   "tags": [
+    "intro",
+    "globe",
+    "transition"
+   ],
+   "order": 1,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "code-earth",
+   "name": "Code Earth",
+   "desc": "점으로 그린 3D 지구. 천천히 돌고, 끌면 돌아가요.",
+   "tags": [
+    "globe",
+    "canvas",
+    "3d"
+   ],
+   "order": 2,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "assemble-text",
+   "name": "Assemble Text",
+   "desc": "무작위 코드 글자가 하나씩 제자리를 찾아 문장이 맞춰져요.",
+   "tags": [
+    "text",
+    "decode"
+   ],
+   "order": 3,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "radar-sweep",
+   "name": "Radar Sweep",
+   "desc": "도는 레이더 선이 지나가면 점이 밝아졌다가 서서히 사라져요.",
+   "tags": [
+    "radar",
+    "css",
+    "canvas"
+   ],
+   "order": 4,
+   "langs": [
+    "css",
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "status-lamp",
+   "name": "Status Lamp",
+   "desc": "상태 표시등. 정상·동기화·경고·끊김 네 가지.",
+   "tags": [
+    "indicator",
+    "css"
+   ],
+   "order": 5,
+   "langs": [
+    "css",
+    "react"
+   ],
+   "preview": "css.html"
+  },
+  {
+   "id": "terminal-type",
+   "name": "Terminal Type",
+   "desc": "터미널 로그가 한 줄씩 타이핑되고 커서가 깜빡여요.",
+   "tags": [
+    "text",
+    "terminal",
+    "css"
+   ],
+   "order": 6,
+   "langs": [
+    "css",
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "iris-reveal",
+   "name": "Iris Reveal",
+   "desc": "가운데부터 원형으로 열리며 다음 화면이 드러나는 전환. 가장자리에 얇은 초록 선.",
+   "tags": [
+    "transition",
+    "css"
+   ],
+   "order": 7,
+   "langs": [
+    "css",
+    "react"
+   ],
+   "preview": "css.html"
+  },
+  {
+   "id": "grid-scan",
+   "name": "Grid Scan",
+   "desc": "아주 옅은 격자 배경 위로 스캔선이 천천히 지나가요.",
+   "tags": [
+    "background",
+    "css"
+   ],
+   "order": 8,
+   "langs": [
+    "css",
+    "react"
+   ],
+   "preview": "css.html"
+  }
+ ]
+}

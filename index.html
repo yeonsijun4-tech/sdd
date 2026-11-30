@@ -14,6 +14,7 @@
     <link rel="icon" href="images/live-icon.svg" type="image/svg+xml" />
     <title>LIVE. — OPEN MOTION LIBRARY</title>
     <link rel="stylesheet" href="assets/live.css" />
+    <link rel="stylesheet" href="assets/consent.css" />
   </head>
   <body>
     <canvas id="intro" aria-label="코드가 모여 지구가 되는 인트로, 누르면 건너뛰어요" style="position:fixed;inset:0;width:100%;height:100%;z-index:100;cursor:pointer;display:block"></canvas>
@@ -345,7 +346,7 @@ function frame(now) {
     canvas.remove();
     app.style.transform = "";
     app.style.opacity = "";
-    sessionStorage.setItem("live-intro", "1");
+    try { if (localStorage.getItem("live-consent") === "accepted") sessionStorage.setItem("live-intro", "1"); } catch (e) {}
     return;
   }
   requestAnimationFrame(frame);
@@ -354,5 +355,6 @@ requestAnimationFrame(frame);
 
       }
 </script>
+    <script src="assets/consent.js" defer></script>
   </body>
 </html>

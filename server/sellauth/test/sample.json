@@ -1,0 +1,17 @@
+{
+  "event": "INVOICE.ITEM.DELIVER-DYNAMIC",
+  "data": {
+    "invoice": {
+      "id": 90001,
+      "status": "completed",
+      "email": "buyer@example.com",
+      "custom_fields": { "user_id": "u_123" }
+    },
+    "item": {
+      "id": 5001,
+      "quantity": 2,
+      "product": { "id": 10, "name": "Key Motions" },
+      "variant": { "id": 111, "name": "Lifetime" }
+    }
+  }
+}

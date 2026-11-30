@@ -1,0 +1,17 @@
+name = "live-sellauth"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+WEBHOOK_PATH = "/api/webhooks/sellauth"
+USER_ID_FIELD = "user_id,userId,uid"
+TIMESTAMP_TOLERANCE_SEC = "300"
+PRODUCTS = '{"111": {"kind": "license", "sku": "key-motions", "prefix": "LIVE"}, "222": {"kind": "credits", "amount": 500}, "333": {"kind": "tier", "tier": "pro"}}'
+
+[[d1_databases]]
+binding = "DB"
+database_name = "live-sellauth"
+database_id = "PUT_D1_DATABASE_ID_HERE"
+
+[observability]
+enabled = true

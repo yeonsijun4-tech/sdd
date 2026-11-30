@@ -12,12 +12,12 @@
     "transition"
    ],
    "order": 1,
+   "cat": "intro",
    "langs": [
     "js",
     "react"
    ],
-   "preview": "js.html",
-   "cat": "intro"
+   "preview": "js.html"
   },
   {
    "id": "code-earth",
@@ -29,12 +29,12 @@
     "3d"
    ],
    "order": 2,
+   "cat": "earth",
    "langs": [
     "js",
     "react"
    ],
-   "preview": "js.html",
-   "cat": "earth"
+   "preview": "js.html"
   },
   {
    "id": "earth-link",
@@ -47,12 +47,12 @@
     "3d"
    ],
    "order": 6,
+   "cat": "earth",
    "langs": [
     "js",
     "react"
    ],
-   "preview": "js.html",
-   "cat": "earth"
+   "preview": "js.html"
   },
   {
    "id": "earth-night",
@@ -65,12 +65,63 @@
     "3d"
    ],
    "order": 8,
+   "cat": "earth",
    "langs": [
     "js",
     "react"
    ],
-   "preview": "js.html",
-   "cat": "earth"
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-assemble",
+   "name": "Code Assemble",
+   "desc": "Code glyphs fly in from far away and lock into an Earth, then the title appears. Click to replay.",
+   "tags": [
+    "intro",
+    "globe",
+    "assemble"
+   ],
+   "order": 10,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-boot",
+   "name": "Boot Scan",
+   "desc": "Terminal boot lines type out, then a scan line sweeps the Earth into view. Click to replay.",
+   "tags": [
+    "intro",
+    "globe",
+    "terminal"
+   ],
+   "order": 11,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-rain",
+   "name": "Rain Reveal",
+   "desc": "The Earth zooms in until it turns into falling code that spells out the title. Click to replay.",
+   "tags": [
+    "intro",
+    "globe",
+    "rain"
+   ],
+   "order": 12,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
   }
  ]
 }

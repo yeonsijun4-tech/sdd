@@ -1,0 +1,1 @@
+{"id": "intro-assemble", "name": "Code Assemble", "desc": "Code glyphs fly in from far away and lock into an Earth, then the title appears. Click to replay.", "tags": ["intro", "globe", "assemble"], "order": 10, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

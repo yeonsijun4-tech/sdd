@@ -1,0 +1,1 @@
+{"id": "intro-boot", "name": "Boot Scan", "desc": "Terminal boot lines type out, then a scan line sweeps the Earth into view. Click to replay.", "tags": ["intro", "globe", "terminal"], "order": 11, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

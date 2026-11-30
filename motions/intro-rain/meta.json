@@ -1,0 +1,1 @@
+{"id": "intro-rain", "name": "Rain Reveal", "desc": "The Earth zooms in until it turns into falling code that spells out the title. Click to replay.", "tags": ["intro", "globe", "rain"], "order": 12, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

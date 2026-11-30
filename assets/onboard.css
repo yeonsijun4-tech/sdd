@@ -31,4 +31,7 @@ html.ob-lock, html.ob-lock body { overflow: hidden; }
 .ob-copy { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: rgba(60,240,138,.12); color: #e6efe9; cursor: pointer; font: 600 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
 .ob-skip { position: absolute; top: 18px; right: 18px; z-index: 2; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(60,240,138,.08); color: #9aa8a0; cursor: pointer; font: 600 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; }
 .ob-skip:hover { color: #e6efe9; }
+.ob-worm { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.ob-worm b { position: absolute; left: 0; top: 0; width: 18px; height: 18px; display: grid; place-items: center; font: 700 15px/1 ui-monospace, Menlo, Consolas, monospace; color: #3cf08a; will-change: transform, opacity; }
+.ob-worm b:first-child { font-size: 22px; }
 @media (prefers-reduced-motion: reduce) { .ob-seal, .ob-tick, .ob-btn { transition: none; } .ob-shake { animation: none; } }

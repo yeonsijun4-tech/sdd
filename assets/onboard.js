@@ -139,7 +139,8 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
       agreed = true; warn.textContent = "";
       card.classList.add("ob-signed");
       yes.disabled = true; no.disabled = true;
-      setTimeout(function () { if (reduce) finish(); else go(IDX.consent + 1); }, reduce ? 500 : gate ? 700 : 900);
+      if (!reduce) startWorm();
+      setTimeout(function () { if (reduce) finish(); else go(IDX.consent + 1); }, reduce ? 500 : gate ? 1700 : 1800);
     });
   }
   var copyBtn = document.getElementById("ob-copy");
@@ -313,6 +314,36 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
     }
   }
 
+  var worm = { t: -1, hist: [], spans: [], box: null, x0: 0, x1: 0, y0: 0 };
+  function startWorm() {
+    var cr = document.getElementById("ob-card").getBoundingClientRect();
+    worm.x0 = W + 60; worm.x1 = -60; worm.y0 = cr.top + cr.height * 0.62;
+    worm.box = document.createElement("div"); worm.box.className = "ob-worm";
+    worm.spans = [];
+    for (var i = 0; i < 13; i++) {
+      var b = document.createElement("b"); b.textContent = i ? pick() : "<";
+      worm.box.appendChild(b); worm.spans.push(b);
+    }
+    root.appendChild(worm.box);
+    worm.t = 0; worm.hist = [];
+  }
+  function updateWorm(dt) {
+    worm.t += dt;
+    var e = seg(worm.t, 0, 1.5);
+    var x = lerp(worm.x0, worm.x1, e), y = worm.y0 + Math.sin(worm.t * 10) * 14;
+    worm.hist.unshift({ x: x, y: y });
+    if (worm.hist.length > 200) worm.hist.length = 200;
+    var fade = 1 - seg(worm.t, 1.35, 1.6);
+    for (var i = 0; i < worm.spans.length; i++) {
+      var p = worm.hist[Math.min(worm.hist.length - 1, i * 2)], sp = worm.spans[i];
+      sp.style.transform = "translate(" + (p.x - 9).toFixed(1) + "px," + (p.y - 9).toFixed(1) + "px)";
+      sp.style.opacity = fade.toFixed(3);
+      if (i === 0) sp.textContent = Math.floor(worm.t * 8) % 2 ? "<" : ">";
+      else if (Math.random() < 0.25) sp.textContent = pick();
+    }
+    if (worm.t >= 1.6) { worm.box.remove(); worm.t = -1; }
+  }
+
   var last = performance.now();
   function frame(nowT) {
     if (done) return;
@@ -350,6 +381,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
     });
     var locked = !agreed && IDX.consent !== undefined && cur === IDX.consent;
     skipBtn.style.display = locked || name === "home" ? "none" : "";
+    if (worm.t >= 0) updateWorm(dt);
     requestAnimationFrame(frame);
   }
   if (reduce || gate) { cam.x = cam.t = IDX.consent; }

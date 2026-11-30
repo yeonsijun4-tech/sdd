@@ -47,6 +47,11 @@
   .gate form { width: min(400px, 100%); background: #101211; border: 1px solid var(--line-strong); border-radius: 24px; padding: 30px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
   .gate h3 { font: 500 24px var(--serif); margin: 0; letter-spacing: -.01em; }
   .gate p { margin: 8px 0 16px; color: var(--sub); font-size: 14px; line-height: 1.6; }
+  .gate .steps { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 8px; }
+  .gate .steps li { counter-increment: st; font-size: 14px; line-height: 1.5; color: #c9c6bf; }
+  .gate .steps li::before { content: counter(st); display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; border: 1px solid var(--line-strong); font: 500 11px var(--font); color: var(--sub); vertical-align: 1px; }
+  .gate .steps a { color: var(--term); text-underline-offset: 3px; }
+  .gate .steps b { color: var(--ink); font-weight: 600; }
   .gate input { width: 100%; height: 46px; border-radius: 999px; border: 1px solid var(--line-strong); background: #0a0b0a; color: var(--ink); padding: 0 18px; font: 14px ui-monospace, Menlo, Consolas, monospace; outline: none; }
   .gate input:focus { border-color: rgba(143, 220, 174, .6); }
   .gate .err { min-height: 18px; margin: 10px 4px 0; font-size: 13px; color: #e8a27c; }
@@ -66,40 +71,71 @@
   <div class="cats" id="cats"></div>
   <div id="list"></div>
 </main>
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><form id="gate-f" autocomplete="off"><h3 id="gate-t">Verify your IP</h3><p>Enter the public IP address you are connecting from to copy code or prompts.</p><input id="gate-i" type="text" inputmode="text" spellcheck="false" placeholder="e.g. 203.0.113.7" /><div class="err" id="gate-e"></div><div class="row"><button type="button" class="no" id="gate-n">Cancel</button><button type="submit" class="yes" id="gate-y">Verify</button></div></form></div>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><form id="gate-f" autocomplete="off"><h3 id="gate-t">Verify your IP</h3><p>To copy code or prompts, confirm the network you are on.</p><ol class="steps"><li>Open <a href="https://whatismyipaddress.com" target="_blank" rel="noopener noreferrer">whatismyipaddress.com</a></li><li>Copy the <b>IPv4</b> address, not IPv6</li><li>Paste it below and verify</li></ol><input id="gate-i" type="text" inputmode="decimal" spellcheck="false" placeholder="e.g. 203.0.113.7" aria-describedby="gate-e" /><div class="err" id="gate-e" aria-live="polite"></div><div class="row"><button type="button" class="no" id="gate-n">Cancel</button><button type="submit" class="yes" id="gate-y">Verify</button></div></form></div>
 <script src="prompts.js"></script>
 <script>
 const AI = [["claude", "Claude"], ["cursor", "Cursor"], ["codex", "Codex"], ["copilot", "Copilot"]];
 let cat = "earth", data = [];
-const CATS = [["earth", "Earth"], ["intro", "Intro"]];
+const CATS = [["earth", "Earth"], ["intro", "Intro"], ["menu", "Menu"]];
+const API_BASE = "";
 const IP_ENDPOINT = "https://api.ipify.org?format=json";
+const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+const store = {
+  get: (k) => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
+};
 let ipSeen = null;
-const norm = (v) => v.trim().toLowerCase().replace(/^\[|\]$/g, "");
+const norm = (v) => String(v || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
 const myIp = () => {
-  if (!ipSeen) ipSeen = fetch(IP_ENDPOINT, { cache: "no-store" }).then((r) => r.json()).then((j) => norm(String(j.ip || ""))).catch(() => "");
+  if (!ipSeen) ipSeen = fetch(IP_ENDPOINT, { cache: "no-store" }).then((r) => r.json()).then((j) => norm(j.ip)).catch(() => { ipSeen = null; return ""; });
   return ipSeen;
 };
-const ensureIp = () => new Promise(async (done) => {
+const tokenAlive = () => {
+  const t = store.get("live-token");
+  if (!t) return false;
+  try { return JSON.parse(atob(t.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).exp > Date.now() + 5000; } catch (e) { return false; }
+};
+const verifyServer = async (ip) => {
+  try {
+    const r = await fetch(API_BASE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.token) { store.set("live-token", j.token); return ""; }
+    if (r.status === 429) return "Too many tries. Wait a minute and try again.";
+    return "That IP does not match your connection.";
+  } catch (e) { return "Could not reach the server. Try again in a moment."; }
+};
+const verifyLocal = async (ip) => {
   const real = await myIp();
-  let saved = "";
-  try { saved = sessionStorage.getItem("live-ip") || ""; } catch (e) { saved = ""; }
-  if (real && saved && saved === real) return done(true);
-  const g = document.getElementById("gate"), f = document.getElementById("gate-f"), i = document.getElementById("gate-i"), er = document.getElementById("gate-e"), y = document.getElementById("gate-y");
-  er.textContent = real ? "" : "Could not check your connection. Turn off blockers and try again.";
-  i.value = ""; g.classList.add("on"); i.focus();
-  const close = (ok) => { g.classList.remove("on"); f.onsubmit = null; document.getElementById("gate-n").onclick = null; done(ok); };
-  document.getElementById("gate-n").onclick = () => close(false);
+  if (!real) return "Could not check your connection. Turn off blockers and try again.";
+  if (ip !== real) return "That IP does not match your connection.";
+  store.set("live-ip", real);
+  return "";
+};
+const ensureIp = () => new Promise(async (done) => {
+  if (API_BASE ? tokenAlive() : (store.get("live-ip") && store.get("live-ip") === (await myIp()))) return done(true);
+  const g = document.getElementById("gate"), f = document.getElementById("gate-f"), i = document.getElementById("gate-i"), er = document.getElementById("gate-e"), y = document.getElementById("gate-y"), n = document.getElementById("gate-n");
+  const back = document.activeElement;
+  er.textContent = ""; i.value = ""; g.classList.add("on"); setTimeout(() => i.focus(), 30);
+  const close = (ok) => { g.classList.remove("on"); f.onsubmit = null; n.onclick = null; g.onkeydown = null; if (back && back.focus) back.focus(); done(ok); };
+  n.onclick = () => close(false);
+  g.onkeydown = (ev) => { if (ev.key === "Escape") close(false); };
   f.onsubmit = async (ev) => {
     ev.preventDefault();
-    y.disabled = true;
-    const now = await myIp();
+    const ip = norm(i.value);
+    if (!IPV4.test(ip)) { er.textContent = "Paste the IPv4 address: four numbers separated by dots."; return; }
+    y.disabled = true; er.textContent = "";
+    const msg = API_BASE ? await verifyServer(ip) : await verifyLocal(ip);
     y.disabled = false;
-    if (!now) { er.textContent = "Could not check your connection. Turn off blockers and try again."; return; }
-    if (norm(i.value) !== now) { er.textContent = "That IP does not match your connection."; return; }
-    try { sessionStorage.setItem("live-ip", now); } catch (e) {}
+    if (msg) { er.textContent = msg; return; }
     close(true);
   };
 });
+const getCode = async (m) => {
+  if (!API_BASE) return (await fetch(`${m.id}/react.jsx`)).text();
+  const r = await fetch(`${API_BASE}/code/${m.id}/react.jsx`, { headers: { Authorization: "Bearer " + store.get("live-token") } });
+  if (!r.ok) throw new Error("locked");
+  return r.text();
+};
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 function renderCats() {
@@ -145,7 +181,7 @@ function watchCode(pre) {
 function renderList() {
   const list = document.getElementById("list");
   list.innerHTML = "";
-  data.filter((m) => m.cat === cat).forEach((m) => {
+  data.filter((m) => m.cat === cat).sort((a, b) => b.order - a.order).forEach((m) => {
     const el = document.createElement("article");
     el.className = "motion"; el.id = m.id;
     el.innerHTML = `
@@ -158,13 +194,15 @@ function renderList() {
     const code = el.querySelector("code"), copy = el.querySelector(".copy"), pre = el.querySelector("pre");
     watchCode(pre);
     let current = "";
-    (async () => {
-      current = await (await fetch(`${m.id}/react.jsx`)).text();
+    const fill = async () => {
+      current = await getCode(m);
       code.textContent = current;
       if (pre._restart) pre._restart();
-    })();
+    };
+    if (API_BASE && !tokenAlive()) code.textContent = "Verify your IP to view and copy this code.";
+    else fill().catch(() => { code.textContent = "Verify your IP to view and copy this code."; });
     const flash = (b, label) => { const o = b.dataset.l || b.innerHTML; b.dataset.l = o; b.textContent = label; setTimeout(() => (b.innerHTML = o), 1400); };
-    copy.onclick = async () => { if (!(await ensureIp())) return; await navigator.clipboard.writeText(current); flash(copy, "Copied"); };
+    copy.onclick = async () => { if (!(await ensureIp())) return; if (!current) { try { await fill(); } catch (e) { flash(copy, "Locked"); return; } } await navigator.clipboard.writeText(current); flash(copy, "Copied"); };
     el.querySelectorAll("[data-ai]").forEach((b) => { b.onclick = async () => { if (!(await ensureIp())) return; await navigator.clipboard.writeText(buildPrompt(b.dataset.ai, m)); flash(b, "Copied"); }; });
     el.querySelector("[data-replay]").onclick = () => { const f = el.querySelector("iframe"); f.src = f.src; };
     list.appendChild(el);

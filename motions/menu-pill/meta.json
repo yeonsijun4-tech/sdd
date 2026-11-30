@@ -1,0 +1,1 @@
+{"id": "menu-pill", "name": "Pill Nav", "desc": "A glassy pill navigation bar where a soft hover highlight and a solid active pill glide between items with spring motion. Arrow keys work too.", "tags": ["menu", "navigation", "pill"], "order": 41, "cat": "menu", "langs": ["js", "react"], "preview": "js.html"}

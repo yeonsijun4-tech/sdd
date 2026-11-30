@@ -1,0 +1,1 @@
+{"id": "earth-engrave", "name": "Earth Engrave", "desc": "An atlas-style Earth drawn in fine engraved hatch lines inside a ticked ring. Drag to spin it.", "tags": ["earth", "globe"], "order": 32, "cat": "earth", "langs": ["js", "react"], "preview": "js.html"}

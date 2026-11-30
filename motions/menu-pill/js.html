@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pill Nav — LIVE. Motion (MIT)</title>
+<style>
+  .pn { --ink: #ECE9E2; --sub: #8F948F; --accent: #8FDCAE; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); font-family: var(--sans); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0A0B0A; color: #ECE9E2; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .pn-page { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr; justify-items: center; padding-top: 28px; background: radial-gradient(60% 55% at 50% 0%, rgba(143, 220, 174, .09), transparent 70%); }
+  .pn-brand { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 12px; font: 500 16px var(--serif); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .pn-brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .pn-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, .1); margin: 0 4px; }
+  .pn-track { position: relative; display: flex; gap: 2px; }
+  .pn-hover, .pn-active { position: absolute; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px; pointer-events: none; will-change: transform, width; }
+  .pn-hover { background: rgba(255, 255, 255, .08); opacity: 0; transition: opacity .25s; }
+  .pn-hover.on { opacity: 1; }
+  .pn-active { background: var(--ink); box-shadow: 0 6px 22px rgba(236, 233, 226, .14); }
+  .pn-item { position: relative; z-index: 1; padding: 10px 18px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 500 14px var(--sans); letter-spacing: .01em; color: var(--sub); white-space: nowrap; transition: color .35s; }
+  .pn-item:hover { color: var(--ink); }
+  .pn-item[aria-current="page"] { color: #0A0B0A; }
+  .pn-item:focus-visible, .pn-cta:focus-visible, .pn-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pn-cta { margin-left: 4px; padding: 10px 16px; border: 0; border-radius: 999px; background: rgba(143, 220, 174, .14); color: var(--accent); font: 500 14px var(--sans); cursor: pointer; white-space: nowrap; transition: background .3s; }
+  .pn-cta:hover { background: rgba(143, 220, 174, .22); }
+  .pn-stage { align-self: center; text-align: center; }
+  .pn-stage h1 { margin: 0; font: 400 clamp(40px, 9vw, 88px)/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.03em; transition: opacity .3s, transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .pn-stage h1.out { opacity: 0; transform: translateY(10px); }
+  .pn-stage p { margin: 14px 0 0; font-size: 14px; color: #8F948F; }
+  @media (max-width: 600px) { .pn-cta, .pn-sep { display: none; } .pn-item { padding: 9px 11px; font-size: 13px; } .pn-brand { padding: 0 6px; } }
+  @media (prefers-reduced-motion: reduce) { .pn-hover, .pn-item, .pn-stage h1 { transition: none; } }
+</style>
+</head>
+<body>
+<div class="pn-page">
+  <nav class="pn" id="pn" aria-label="Main">
+    <a class="pn-brand" href="#"><i></i>LIVE.</a>
+    <span class="pn-sep" aria-hidden="true"></span>
+    <div class="pn-track" id="pn-track"><span class="pn-hover" id="pn-hover" aria-hidden="true"></span><span class="pn-active" id="pn-active" aria-hidden="true"></span></div>
+    <button class="pn-cta" type="button">Get started</button>
+  </nav>
+  <main class="pn-stage"><h1 id="pn-title">Overview</h1><p>Hover the bar, click an item, or use the arrow keys.</p></main>
+</div>
+<script>
+const CONFIG = { items: ["Overview", "Motions", "Intros", "Pricing", "About"], active: 0, stiffness: 0.18, damping: 0.72, demo: true, demoEvery: 2200 };
+
+const nav = document.getElementById("pn"), track = document.getElementById("pn-track"), hoverEl = document.getElementById("pn-hover"), activeEl = document.getElementById("pn-active"), title = document.getElementById("pn-title");
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const buttons = CONFIG.items.map((name, i) => {
+  const b = document.createElement("button");
+  b.className = "pn-item"; b.type = "button"; b.textContent = name;
+  if (i === CONFIG.active) b.setAttribute("aria-current", "page");
+  track.appendChild(b);
+  return b;
+});
+const springs = { hover: { el: hoverEl, x: 0, w: 0, tx: 0, tw: 0, vx: 0, vw: 0 }, active: { el: activeEl, x: 0, w: 0, tx: 0, tw: 0, vx: 0, vw: 0 } };
+let raf = 0, touched = false, current = CONFIG.active;
+
+const paint = (s) => { s.el.style.transform = `translateX(${s.x}px)`; s.el.style.width = s.w + "px"; };
+const step = () => {
+  let moving = false;
+  for (const s of Object.values(springs)) {
+    s.vx = (s.vx + (s.tx - s.x) * CONFIG.stiffness) * CONFIG.damping;
+    s.vw = (s.vw + (s.tw - s.w) * CONFIG.stiffness) * CONFIG.damping;
+    s.x += s.vx; s.w += s.vw;
+    if (Math.abs(s.tx - s.x) + Math.abs(s.tw - s.w) + Math.abs(s.vx) + Math.abs(s.vw) > 0.2) moving = true;
+    else { s.x = s.tx; s.w = s.tw; s.vx = s.vw = 0; }
+    paint(s);
+  }
+  raf = moving ? requestAnimationFrame(step) : 0;
+};
+const aim = (key, b, snap) => {
+  const s = springs[key];
+  s.tx = b.offsetLeft; s.tw = b.offsetWidth;
+  if (snap || reduce) { s.x = s.tx; s.w = s.tw; s.vx = s.vw = 0; paint(s); return; }
+  if (!raf) raf = requestAnimationFrame(step);
+};
+const select = (i) => {
+  if (i === current) return;
+  buttons[current].removeAttribute("aria-current");
+  current = i;
+  buttons[i].setAttribute("aria-current", "page");
+  aim("active", buttons[i], false);
+  title.classList.add("out");
+  setTimeout(() => { title.textContent = CONFIG.items[i]; title.classList.remove("out"); }, 180);
+};
+
+buttons.forEach((b, i) => {
+  b.addEventListener("pointerenter", () => { touched = true; aim("hover", b, !hoverEl.classList.contains("on")); hoverEl.classList.add("on"); });
+  b.addEventListener("focus", () => { aim("hover", b, !hoverEl.classList.contains("on")); hoverEl.classList.add("on"); });
+  b.addEventListener("blur", () => hoverEl.classList.remove("on"));
+  b.addEventListener("click", () => { touched = true; select(i); });
+  b.addEventListener("keydown", (e) => {
+    const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (e.key === "Home" || e.key === "End") { e.preventDefault(); buttons[e.key === "Home" ? 0 : buttons.length - 1].focus(); return; }
+    if (!n) return;
+    e.preventDefault(); touched = true;
+    buttons[(i + n + buttons.length) % buttons.length].focus();
+  });
+});
+track.addEventListener("pointerleave", () => hoverEl.classList.remove("on"));
+nav.addEventListener("pointerenter", () => { touched = true; });
+
+const settle = () => { aim("active", buttons[current], true); };
+new ResizeObserver(settle).observe(track);
+settle();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+if (CONFIG.demo) {
+  const tick = () => { if (touched) return; select((current + 1) % buttons.length); setTimeout(tick, CONFIG.demoEvery); };
+  setTimeout(tick, 1100);
+}
+</script>
+</body>
+</html>

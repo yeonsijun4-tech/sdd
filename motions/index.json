@@ -102,6 +102,200 @@
     "react"
    ],
    "preview": "js.html"
+  },
+  {
+   "id": "intro-eclipse",
+   "name": "Eclipse",
+   "desc": "Light creeps around the rim of a dark Earth, flares like a diamond ring, then the land and title appear. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 20,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-horizon",
+   "name": "Horizon",
+   "desc": "Sunrise over the curve of the Earth, then the camera pulls back into space until the whole planet is in view. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 21,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-meridian",
+   "name": "Meridian",
+   "desc": "Fine lines draw the meridians and parallels like a pen, the continents fade in, and the title settles below. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 22,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-gyre",
+   "name": "Gyre",
+   "desc": "Spinning rings of light slow down and fold into a single sphere that becomes the Earth. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 23,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-cinema",
+   "name": "Cinema",
+   "desc": "Letterbox bars open on a softly lit Earth while the title comes into focus letter by letter. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 24,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-halo",
+   "name": "Earth Halo",
+   "desc": "A calm Earth wrapped in a breathing atmosphere, with soft rim light and a glassy sheen. Drag to spin it.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 30,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-aurora",
+   "name": "Earth Aurora",
+   "desc": "Curtains of aurora ripple around the North Pole of a quiet Earth. Drag to spin it.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 31,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-engrave",
+   "name": "Earth Engrave",
+   "desc": "An atlas-style Earth drawn in fine engraved hatch lines inside a ticked ring. Drag to spin it.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 32,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-dust",
+   "name": "Earth Dust",
+   "desc": "An Earth of soft particles that part around your cursor and spring back. Click to send a ripple, drag to spin.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 33,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-tilt",
+   "name": "Earth Tilt",
+   "desc": "The Earth leans toward your cursor while light and stars shift with parallax. Drag to spin it.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 34,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "menu-overlay",
+   "name": "Globe Menu",
+   "desc": "A round menu button morphs into a close icon and opens a full-screen menu with a circular reveal, staggered serif links and a small spinning Earth. Keyboard and screen reader friendly.",
+   "tags": [
+    "menu",
+    "navigation",
+    "overlay"
+   ],
+   "order": 40,
+   "cat": "menu",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "menu-pill",
+   "name": "Pill Nav",
+   "desc": "A glassy pill navigation bar where a soft hover highlight and a solid active pill glide between items with spring motion. Arrow keys work too.",
+   "tags": [
+    "menu",
+    "navigation",
+    "pill"
+   ],
+   "order": 41,
+   "cat": "menu",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
   }
  ]
 }

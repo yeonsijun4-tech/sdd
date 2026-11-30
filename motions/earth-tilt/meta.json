@@ -1,0 +1,1 @@
+{"id": "earth-tilt", "name": "Earth Tilt", "desc": "The Earth leans toward your cursor while light and stars shift with parallax. Drag to spin it.", "tags": ["earth", "globe"], "order": 34, "cat": "earth", "langs": ["js", "react"], "preview": "js.html"}

@@ -1,0 +1,14 @@
+name = "live-gate"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ORIGIN = "https://www.csrift.xyz,https://csrift.xyz"
+
+[[kv_namespaces]]
+binding = "CODE"
+id = "PUT_CODE_NAMESPACE_ID_HERE"
+
+[[kv_namespaces]]
+binding = "RL"
+id = "PUT_RL_NAMESPACE_ID_HERE"

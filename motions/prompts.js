@@ -7,7 +7,7 @@ const steps = (m) => [
   "Read the source files linked in this prompt in full. Do not rewrite the motion from memory.",
   "Use the React file for React, Next.js or Remix projects. Use the vanilla file for anything else.",
   "Rebuild it as a component or module that follows this project's naming, typing and file placement conventions.",
-  "Keep the rendering logic and timing exactly. Expose the CONFIG values (color, speed, size, loop, points) as props or options. Default color is #3CF08A.",
+  "Keep the rendering logic and timing exactly. Expose the CONFIG values or component props (colors, timing, sizes, items) as props or options.",
   "Clean up on unmount: cancelAnimationFrame, ResizeObserver.disconnect and AbortController.abort.",
   "Respect prefers-reduced-motion by drawing one static frame.",
   "Mount it where I tell you, or on a small test page if I do not say.",

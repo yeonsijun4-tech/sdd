@@ -1,0 +1,1 @@
+{"id": "menu-overlay", "name": "Globe Menu", "desc": "A round menu button morphs into a close icon and opens a full-screen menu with a circular reveal, staggered serif links and a small spinning Earth. Keyboard and screen reader friendly.", "tags": ["menu", "navigation", "overlay"], "order": 40, "cat": "menu", "langs": ["js", "react"], "preview": "js.html"}

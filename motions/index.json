@@ -33,6 +33,57 @@
     "react"
    ],
    "preview": "js.html"
+  },
+  {
+   "id": "earth-orbit",
+   "name": "Earth Orbit",
+   "desc": "A satellite trail loops around a code Earth on a tilted orbit. Drag to spin it.",
+   "tags": [
+    "globe",
+    "orbit",
+    "canvas",
+    "3d"
+   ],
+   "order": 6,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-pulse",
+   "name": "Earth Pulse",
+   "desc": "Ripples spread from random land points across a code Earth, lighting the glyphs they pass.",
+   "tags": [
+    "globe",
+    "pulse",
+    "canvas",
+    "3d"
+   ],
+   "order": 7,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "earth-night",
+   "name": "Earth Night",
+   "desc": "A day and night cycle on a code Earth: the night side lights up with city glyphs.",
+   "tags": [
+    "globe",
+    "night",
+    "canvas",
+    "3d"
+   ],
+   "order": 8,
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
   }
  ]
 }

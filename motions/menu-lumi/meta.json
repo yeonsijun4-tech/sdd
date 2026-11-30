@@ -1,0 +1,1 @@
+{"id": "menu-lumi", "name": "Lumi Menu", "desc": "Lumi sits in the corner as a floating button, says hello, and opens a small menu under its own aurora sky. Keyboard friendly.", "tags": ["menu", "mascot", "lumi"], "order": 42, "cat": "menu", "langs": ["js", "react"], "preview": "js.html"}

@@ -87,8 +87,8 @@ const spaced = (text, x, y, gap, style) => {
   ctx.fillStyle = style; ctx.textAlign = "left";
   cs.forEach((c, i) => { ctx.fillText(c, at, y); at += ws[i] + gap; });
 };
-let W = 0, H = 0;
-const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+let W = 0, H = 0, DPR = 1;
+const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); DPR = dpr; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
 const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 const title = (t, x, y, R, end) => {
   const k = easeOut(seg(t, CONFIG.titleAt, CONFIG.titleAt + 1500)) * end;

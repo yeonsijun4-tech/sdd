@@ -78,8 +78,8 @@ export default function EarthHalo() {
       ctx.fillStyle = style; ctx.textAlign = "left";
       cs.forEach((c, i) => { ctx.fillText(c, at, y); at += ws[i] + gap; });
     };
-    let W = 0, H = 0;
-    const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    let W = 0, H = 0, DPR = 1;
+    const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); DPR = dpr; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
     let raf = 0, t0 = null, last = 0, spin = 0, vel = 0, dragging = false, lastX = 0, downX = 0, downY = 0, px = -1e4, py = -1e4, inside = false, onTap = () => {};
     const aim = (e) => { const b = canvas.getBoundingClientRect(); px = e.clientX - b.left; py = e.clientY - b.top; };

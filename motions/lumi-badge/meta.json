@@ -1,0 +1,1 @@
+{"id": "lumi-badge", "name": "Lumi Badge", "desc": "A small Lumi for a corner of your site. It dozes with a dim aurora and wakes up, glowing and swirling, when you hover it.", "tags": ["earth", "globe"], "order": 37, "cat": "earth", "langs": ["js", "react"], "preview": "js.html"}

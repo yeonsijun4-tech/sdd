@@ -1,0 +1,1 @@
+{"id": "lumi-wind", "name": "Lumi Wind", "desc": "Solar wind streams around Lumi; the dust it catches spirals into the pole and makes the aurora brighter. Move the cursor to stir the wind.", "tags": ["earth", "globe"], "order": 36, "cat": "earth", "langs": ["js", "react"], "preview": "js.html"}

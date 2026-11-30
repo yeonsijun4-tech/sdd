@@ -1,0 +1,1 @@
+{"id": "intro-lumi-gather", "name": "Lumi Gather", "desc": "Drifting dust gathers into a small Earth, then an aurora rises around its pole. Click to replay.", "tags": ["intro", "globe"], "order": 25, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

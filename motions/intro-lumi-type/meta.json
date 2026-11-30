@@ -1,0 +1,1 @@
+{"id": "intro-lumi-type", "name": "Lumi Type", "desc": "Dust spells out the title, then flows into a small Earth that lights up with an aurora. Click to replay.", "tags": ["intro", "globe"], "order": 27, "cat": "intro", "langs": ["js", "react"], "preview": "js.html"}

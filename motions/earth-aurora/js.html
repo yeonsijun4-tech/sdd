@@ -52,7 +52,7 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
-const CONFIG = { color: "#8FDCAE", ink: "#ECE9E2", bg: "#0A0B0A", alt: "#9D8CFF", points: 4600, speed: 0.07, tilt: 0.62, size: 0.3, lat: 60, step: 1.2, intensity: 1 };
+const CONFIG = { color: "#8FDCAE", alt: "#A99BFF", ink: "#ECE9E2", bg: "#0A0B0A", points: 4200, speed: 0.07, tilt: 0.5, size: 0.28, lat: 57, rays: 240, glow: 0.85, south: 0.45, motes: 60 };
 const canvas = document.getElementById("earth");
 const ctx = canvas.getContext("2d");
 const AC = new AbortController();
@@ -87,8 +87,8 @@ const spaced = (text, x, y, gap, style) => {
   ctx.fillStyle = style; ctx.textAlign = "left";
   cs.forEach((c, i) => { ctx.fillText(c, at, y); at += ws[i] + gap; });
 };
-let W = 0, H = 0;
-const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+let W = 0, H = 0, DPR = 1;
+const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); DPR = dpr; W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
 const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 let raf = 0, t0 = null, last = 0, spin = 0, vel = 0, dragging = false, lastX = 0, downX = 0, downY = 0, px = -1e4, py = -1e4, inside = false, onTap = () => {};
 const aim = (e) => { const b = canvas.getBoundingClientRect(); px = e.clientX - b.left; py = e.clientY - b.top; };
@@ -96,39 +96,139 @@ canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = downX =
 canvas.addEventListener("pointermove", (e) => { aim(e); inside = true; if (!dragging) return; const d = ((e.clientX - lastX) / Math.max(1, W)) * 3.2; spin += d; vel = d; lastX = e.clientX; }, { signal: AC.signal });
 canvas.addEventListener("pointerup", (e) => { dragging = false; if (Math.abs(e.clientX - downX) < 5 && Math.abs(e.clientY - downY) < 5) onTap(px, py); }, { signal: AC.signal });
 canvas.addEventListener("pointerleave", () => { inside = false; }, { signal: AC.signal });
-const pts = earthPoints(CONFIG.points).filter((p) => p.land);
-const dot = sprite(CONFIG.ink);
-const draw = (t) => {
-  const cx = W / 2, cy = H * 0.58, R = Math.min(W, H) * CONFIG.size;
-  ctx.fillStyle = CONFIG.bg; ctx.fillRect(0, 0, W, H);
-  const v = viewR(spin, CONFIG.tilt, R, cx, cy);
-  ctx.fillStyle = "#0B0D0C"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-  for (const p of pts) {
-    const s = project(p.x, p.y, p.z, v);
-    if (s[2] < v.horizon) continue;
-    ctx.globalAlpha = 0.08 + 0.32 * ((s[2] - v.horizon) / (1 - v.horizon));
-    ctx.drawImage(dot, s[0] - 1.4, s[1] - 1.4, 2.8, 2.8);
+const TAU = Math.PI * 2;
+const RAYN = Array.from({ length: 997 }, () => 0.4 + 0.6 * Math.pow(Math.random(), 0.6));
+const dotS = sprite(CONFIG.color), inkS = sprite(CONFIG.ink), altS = sprite(CONFIG.alt);
+const STARS = Array.from({ length: 110 }, () => [Math.random(), Math.random(), 0.3 + Math.random() * 0.7, Math.random() * 6.28]);
+const drawStars = (T, a = 1) => {
+  for (const s of STARS) {
+    const z = 0.5 + s[2];
+    ctx.globalAlpha = Math.max(0, a * (0.1 + 0.2 * (0.5 + 0.5 * Math.sin(T * 1.3 + s[3]))) * s[2]);
+    ctx.drawImage(inkS, s[0] * W - z, s[1] * H - z, z * 2, z * 2);
   }
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = rgba(CONFIG.ink, 0.1); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-  const pole = project(0, 1, 0, v);
+};
+const RIB = (() => {
+  const c = document.createElement("canvas");
+  c.width = 4; c.height = 256;
+  const g = c.getContext("2d"), v = g.createLinearGradient(0, 0, 0, 256);
+  v.addColorStop(0, rgba(CONFIG.alt, 0)); v.addColorStop(0.35, rgba(CONFIG.alt, 0.16)); v.addColorStop(0.62, rgba(CONFIG.color, 0.45)); v.addColorStop(0.9, rgba(CONFIG.color, 0.95)); v.addColorStop(1, rgba(CONFIG.color, 0.25));
+  g.fillStyle = v; g.fillRect(0, 0, 4, 256);
+  return c;
+})();
+const LAYERS = [{ dl: 0, h: 1, a: 1, ph: 0 }, { dl: 4.5, h: 0.72, a: 0.6, ph: 2.1 }, { dl: -4, h: 0.55, a: 0.42, ph: 4.2 }];
+const drawAurora = (v, R, T, amt, front, hemi = 1, gain = 1) => {
+  if (amt <= 0.001 || gain <= 0.001) return;
+  const n = CONFIG.rays;
   ctx.globalCompositeOperation = "lighter";
-  glow(pole[0], pole[1], R * 0.7, CONFIG.color, 0.07);
-  ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, R * 0.034);
-  const T = t / 1000;
-  for (let lon = 0; lon < 360; lon += CONFIG.step) {
-    const L = (lon * Math.PI) / 180;
-    const lat = CONFIG.lat + 3 * Math.sin(L * 3 + T * 0.7) + 1.6 * Math.sin(L * 7 - T * 1.1);
-    const hgt = (0.1 + 0.2 * (0.5 + 0.5 * Math.sin(L * 5 + T * 1.3))) * (0.6 + 0.4 * Math.sin(L * 2 - T * 0.5));
-    const b = sphere(lat, lon), sb = project(b[0], b[1], b[2], v), e = 1 + hgt, st = project(b[0] * e, b[1] * e, b[2] * e, v);
-    const occ = clamp((sb[2] - 0.1) / 0.2, 0.08, 1);
-    const len = Math.hypot(st[0] - sb[0], st[1] - sb[1]), a = (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(L * 9 + T * 2))) * occ * CONFIG.intensity * clamp(len / (R * 0.16), 0.15, 1);
-    const g = ctx.createLinearGradient(sb[0], sb[1], st[0], st[1]);
-    g.addColorStop(0, rgba(CONFIG.color, 0.32 * a)); g.addColorStop(0.35, rgba(CONFIG.color, 0.16 * a)); g.addColorStop(0.75, rgba(CONFIG.alt, 0.08 * a)); g.addColorStop(1, rgba(CONFIG.alt, 0));
-    ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(sb[0], sb[1]); ctx.lineTo(st[0], st[1]); ctx.stroke();
+  LAYERS.forEach((Ly, li) => {
+    let pb = null, pt = null, pf = false;
+    for (let i = 0; i <= n; i++) {
+      const L = (i / n) * TAU, P = Ly.ph;
+      const lat = hemi * (CONFIG.lat + Ly.dl + 3.2 * Math.sin(L * 3 + T * 0.42 + P) + 1.6 * Math.sin(L * 7 - T * 0.77 + P) + 0.6 * Math.sin(L * 13 + T * 1.6));
+      const lon = (L * 180) / Math.PI + 6 * Math.sin(L * 5 + T * 0.55 + P);
+      const b = sphere(lat, lon), sb = project(b[0] * 1.01, b[1] * 1.01, b[2] * 1.01, v);
+      const e = 1.01 + (0.12 + 0.3 * (0.5 + 0.5 * Math.sin(L * 4 - T * 0.9 + P))) * Ly.h * amt;
+      const st = project(b[0] * e, b[1] * e, b[2] * e, v), f = sb[2] >= v.horizon;
+      if (pb && f === front && pf === front) {
+        const br = 0.4 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(L * 3 - T * 1.1 + P), 2);
+        const a = CONFIG.glow * gain * Ly.a * br * RAYN[(i * 7 + li * 131) % RAYN.length] * Math.min(1, amt * 1.5);
+        if (a > 0.003) {
+          ctx.globalAlpha = Math.min(1, a);
+          ctx.setTransform(DPR * (st[0] - pt[0]), DPR * (st[1] - pt[1]), DPR * (pb[0] - pt[0]), DPR * (pb[1] - pt[1]), DPR * pt[0], DPR * pt[1]);
+          ctx.drawImage(RIB, 0, 0, 1.15, 1);
+        }
+      }
+      pb = sb; pt = st; pf = f;
+    }
+  });
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+};
+const drawGlobe = (cx, cy, R, a = 1) => {
+  if (R <= 0 || a <= 0) return;
+  ctx.globalCompositeOperation = "lighter";
+  const ag = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.16);
+  ag.addColorStop(0, rgba(CONFIG.color, 0.22 * a)); ag.addColorStop(1, rgba(CONFIG.color, 0));
+  ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, cy, R * 1.17, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  const dg = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
+  dg.addColorStop(0, "#131815"); dg.addColorStop(1, "#08090A");
+  ctx.globalAlpha = a; ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+};
+const poleGlow = (v, cx, cy, R, amt) => {
+  if (amt <= 0) return;
+  const p = project(0, 1, 0, v);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+  ctx.globalCompositeOperation = "lighter";
+  glow(p[0], p[1], R * 0.9, CONFIG.color, 0.13 * Math.min(1.6, amt));
+  glow(p[0], p[1], R * 0.5, CONFIG.color, 0.04 * Math.min(1.6, amt));
+  ctx.restore();
+};
+const DUST = earthPoints(CONFIG.points).filter((p, i) => p.land || i % 4 === 0).map((p, i) => ({ p, i, ox: 0, oy: 0, vx: 0, vy: 0, sx: 0, sy: 0, on: false, fx: Math.random(), fy: Math.random(), u: (Math.atan2(p.x, p.z) + Math.PI) / TAU }));
+const drawDust = (v, R, alpha = 1, place = null) => {
+  const sc = Math.pow(R / 160, 0.35);
+  for (const q of DUST) {
+    const p = q.p, s = project(p.x, p.y, p.z, v);
+    q.on = s[2] >= v.horizon;
+    let x = s[0] + q.ox, y = s[1] + q.oy, a = 1, extra = 0, flat = 0;
+    if (place) { const r = place(q, s); if (!r) continue; x = r[0]; y = r[1]; a = r[2]; extra = r[3] || 0; flat = r[4] || 0; }
+    else if (!q.on) continue;
+    q.sx = x; q.sy = y;
+    const d = clamp((s[2] - v.horizon) / (1 - v.horizon), 0, 1), m = Math.min(1, Math.hypot(q.ox, q.oy) / 16);
+    const depth = p.land ? 0.32 + 0.68 * d : 0.05 + 0.14 * d;
+    const z = (p.land ? 2.2 : 1.4) * sc + m * 1.2 + extra;
+    ctx.globalAlpha = Math.min(1, alpha * a * (lerp(depth, 0.8, flat) + m * 0.4));
+    ctx.drawImage(m > 0.3 ? inkS : dotS, x - z, y - z, z * 2, z * 2);
   }
-  ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "butt";
+  ctx.globalAlpha = 1;
+};
+const MOTES = Array.from({ length: CONFIG.motes }, () => ({ r: 1.14 + Math.pow(Math.random(), 1.6) * 0.75, la: Math.asin(Math.random() * 2 - 1), lo: Math.random() * TAU, sp: (0.05 + Math.random() * 0.14) * (Math.random() < 0.5 ? -1 : 1), ph: Math.random() * TAU, size: 0.6 + Math.random(), ox: 0, oy: 0, vx: 0, vy: 0, sx: -1e4, sy: -1e4 }));
+const drawMotes = (v, cx, cy, R, T, front, alpha = 1, spread = 1) => {
+  if (alpha <= 0.001) return;
+  const sc = Math.pow(R / 160, 0.4);
+  for (const m of MOTES) {
+    const lo = m.lo + T * m.sp, la = m.la + 0.12 * Math.sin(T * 0.6 + m.ph), r = 1 + (m.r - 1) * spread;
+    const s = project(r * Math.cos(la) * Math.sin(lo), r * Math.sin(la), r * Math.cos(la) * Math.cos(lo), v);
+    if ((s[2] >= 0) !== front) continue;
+    const x = s[0] + m.ox, y = s[1] + m.oy, z = m.size * (1.4 + 1.1 * (s[2] + 1) / 2) * sc;
+    m.sx = x; m.sy = y;
+    ctx.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(T * 2.2 + m.ph * 3)) * (front ? 0.9 : 0.45);
+    ctx.drawImage(m.size > 1.3 ? altS : inkS, x - z, y - z, z * 2, z * 2);
+  }
+  ctx.globalAlpha = 1;
+};
+const physics = (arr, k, x, y, active, rad, force, springMul = 1) => {
+  const damp = Math.pow(CONFIG.damping, k);
+  for (const q of arr) {
+    if (active) {
+      const dx = q.sx - x, dy = q.sy - y, d = Math.hypot(dx, dy);
+      if (d < rad && d > 0.01) { const f = Math.pow(1 - d / rad, 2) * force * k; q.vx += (dx / d) * f; q.vy += (dy / d) * f; }
+    }
+    q.vx = (q.vx - q.ox * CONFIG.spring * springMul * k) * damp; q.vy = (q.vy - q.oy * CONFIG.spring * springMul * k) * damp;
+    q.ox += q.vx * k; q.oy += q.vy * k;
+  }
+};
+const impulse = (x, y, reach, power) => {
+  for (const arr of [DUST, MOTES]) for (const q of arr) {
+    const dx = q.sx - x, dy = q.sy - y, d = Math.hypot(dx, dy) || 1;
+    if (d > reach) continue;
+    const f = (1 - d / reach) * power; q.vx += (dx / d) * f; q.vy += (dy / d) * f;
+  }
+};
+const draw = (t) => {
+  const T = t / 1000, cx = W / 2, cy = H * 0.57, R = Math.min(W, H) * CONFIG.size;
+  ctx.fillStyle = CONFIG.bg; ctx.fillRect(0, 0, W, H);
+  drawStars(T);
+  const v = viewR(spin, CONFIG.tilt, R, cx, cy);
+  drawMotes(v, cx, cy, R, T, false, 0.7);
+  drawAurora(v, R, T, 1, false, 1);
+  drawAurora(v, R, T, 0.7, false, -1, CONFIG.south);
+  drawGlobe(cx, cy, R);
+  drawDust(v, R, 0.7);
+  poleGlow(v, cx, cy, R, 1);
+  drawAurora(v, R, T, 1, true, 1);
+  drawAurora(v, R, T, 0.7, true, -1, CONFIG.south);
+  drawMotes(v, cx, cy, R, T, true, 0.7);
 };
 const loop = (now) => {
   raf = requestAnimationFrame(loop);

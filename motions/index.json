@@ -184,6 +184,54 @@
    "preview": "js.html"
   },
   {
+   "id": "intro-lumi-gather",
+   "name": "Lumi Gather",
+   "desc": "Drifting dust gathers into a small Earth, then an aurora rises around its pole. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 25,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-lumi-descend",
+   "name": "Lumi Descend",
+   "desc": "Start beneath the aurora, then pull back into space until the whole glowing Earth is in view. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 26,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "intro-lumi-type",
+   "name": "Lumi Type",
+   "desc": "Dust spells out the title, then flows into a small Earth that lights up with an aurora. Click to replay.",
+   "tags": [
+    "intro",
+    "globe"
+   ],
+   "order": 27,
+   "cat": "intro",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
    "id": "earth-halo",
    "name": "Earth Halo",
    "desc": "A calm Earth wrapped in a breathing atmosphere, with soft rim light and a glassy sheen. Drag to spin it.",
@@ -202,7 +250,7 @@
   {
    "id": "earth-aurora",
    "name": "Earth Aurora",
-   "desc": "Curtains of aurora ripple around the North Pole of a quiet Earth. Drag to spin it.",
+   "desc": "Fine curtains of aurora sway around both poles of a quiet dust Earth, lighting the ice below. Drag to spin it.",
    "tags": [
     "earth",
     "globe"
@@ -264,6 +312,54 @@
    "preview": "js.html"
   },
   {
+   "id": "lumi-mascot",
+   "name": "Lumi",
+   "desc": "Lumi, the LIVE. mascot: a dust Earth wearing an aurora. It leans toward you, its dust parts around your cursor, and a click makes the aurora flare.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 35,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "lumi-wind",
+   "name": "Lumi Wind",
+   "desc": "Solar wind streams around Lumi; the dust it catches spirals into the pole and makes the aurora brighter. Move the cursor to stir the wind.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 36,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "lumi-badge",
+   "name": "Lumi Badge",
+   "desc": "A small Lumi for a corner of your site. It dozes with a dim aurora and wakes up, glowing and swirling, when you hover it.",
+   "tags": [
+    "earth",
+    "globe"
+   ],
+   "order": 37,
+   "cat": "earth",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
    "id": "menu-overlay",
    "name": "Globe Menu",
    "desc": "A round menu button morphs into a close icon and opens a full-screen menu with a circular reveal, staggered serif links and a small spinning Earth. Keyboard and screen reader friendly.",
@@ -290,6 +386,23 @@
     "pill"
    ],
    "order": 41,
+   "cat": "menu",
+   "langs": [
+    "js",
+    "react"
+   ],
+   "preview": "js.html"
+  },
+  {
+   "id": "menu-lumi",
+   "name": "Lumi Menu",
+   "desc": "Lumi sits in the corner as a floating button, says hello, and opens a small menu under its own aurora sky. Keyboard friendly.",
+   "tags": [
+    "menu",
+    "mascot",
+    "lumi"
+   ],
+   "order": 42,
    "cat": "menu",
    "langs": [
     "js",

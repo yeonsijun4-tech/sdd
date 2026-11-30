@@ -15,6 +15,7 @@
 const CONFIG = {
   color: "#3CF08A",
   points: 4200,
+  glyphSize: 0.034,
   speed: 0.16,
   tilt: 0.38,
   size: 0.4,
@@ -62,7 +63,9 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
 
 const canvas = document.getElementById("earth");
 const ctx = canvas.getContext("2d");
-const pts = earthPoints(CONFIG.points);
+const GLYPHS = "0123456789abcdef{}[]()<>=+-*/;:#$%&!?";
+const pick = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
+const pts = earthPoints(CONFIG.points).map((p) => ({ ...p, ch: pick() }));
 let drag = 0, dragging = false, lastX = 0;
 
 function resize() {
@@ -107,15 +110,23 @@ function frame(t) {
   for (let lo = -180; lo < 180; lo += 30) ring(v, CONFIG.color, (a) => sphere(a / 2, lo));
   ctx.globalAlpha = 1;
 
+  for (let m = 0; m < 40; m++) pts[(Math.random() * pts.length) | 0].ch = pick();
   ctx.fillStyle = CONFIG.color;
+  ctx.font = `${r * CONFIG.glyphSize}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const dpr = canvas.width / w;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
-    if (!p.land && i % 4) continue;
+    if (!p.land && i % 3) continue;
     const s = project(p.x, p.y, p.z, v);
     if (s[2] < v.horizon) continue;
-    ctx.globalAlpha = p.land ? (s[2] > 0.45 ? 0.8 : 0.38) : 0.1;
-    ctx.fillRect(s[0] - 1, s[1] - 1, 2, 2);
+    const k = Math.max(0.35, (s[2] - v.horizon) / (1 - v.horizon));
+    const sc = (0.55 + 0.45 * k) * dpr;
+    ctx.setTransform(sc, 0, 0, sc, s[0] * dpr, s[1] * dpr);
+    ctx.globalAlpha = p.land ? 0.25 + 0.65 * k : 0.05 + 0.1 * k;
+    ctx.fillText(p.ch, 0, 0);
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 1;
   requestAnimationFrame(frame);
 }

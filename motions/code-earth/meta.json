@@ -1,1 +1,1 @@
-{"id": "code-earth", "name": "Code Earth", "desc": "점으로 그린 3D 지구. 천천히 돌고, 끌면 돌아가요.", "tags": ["globe", "canvas", "3d"], "order": 2, "langs": ["js", "react"], "preview": "js.html"}
+{"id": "code-earth", "name": "Code Earth", "desc": "무작위 코드 문자로 그린 3D 지구. 글자가 계속 바뀌고, 끌면 돌아가요.", "tags": ["globe", "canvas", "3d"], "order": 2, "langs": ["js", "react"], "preview": "js.html"}

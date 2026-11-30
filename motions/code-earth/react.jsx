@@ -40,12 +40,15 @@ function makeView(yaw, pitch, dist, cx, cy, focal) {
   return { cy: Math.cos(yaw), sy: Math.sin(yaw), cp: Math.cos(pitch), sp: Math.sin(pitch), dist, cx, cyy: cy, focal, horizon: 1 / dist };
 }
 
-export default function CodeEarth({ color = "#3CF08A", points = 4200, speed = 0.16, tilt = 0.38, size = 0.4, style }) {
+const GLYPHS = "0123456789abcdef{}[]()<>=+-*/;:#$%&!?";
+const pick = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
+
+export default function CodeEarth({ color = "#3CF08A", points = 4200, speed = 0.16, tilt = 0.38, size = 0.4, glyphSize = 0.034, style }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
-    const pts = earthPoints(points);
+    const pts = earthPoints(points).map((p) => ({ ...p, ch: pick() }));
     let drag = 0, dragging = false, lastX = 0, raf = 0;
 
     const resize = () => {
@@ -91,15 +94,23 @@ export default function CodeEarth({ color = "#3CF08A", points = 4200, speed = 0.
       ctx.globalAlpha = 0.1;
       for (let la = -60; la <= 60; la += 30) ring(v, (a) => sphere(la, a));
       for (let lo = -180; lo < 180; lo += 30) ring(v, (a) => sphere(a / 2, lo));
+      for (let m = 0; m < 40; m++) pts[(Math.random() * pts.length) | 0].ch = pick();
       ctx.fillStyle = color;
+      ctx.font = `${r * glyphSize}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const dpr = canvas.width / w;
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
-        if (!p.land && i % 4) continue;
+        if (!p.land && i % 3) continue;
         const s = project(p.x, p.y, p.z, v);
         if (s[2] < v.horizon) continue;
-        ctx.globalAlpha = p.land ? (s[2] > 0.45 ? 0.8 : 0.38) : 0.1;
-        ctx.fillRect(s[0] - 1, s[1] - 1, 2, 2);
+        const k = Math.max(0.35, (s[2] - v.horizon) / (1 - v.horizon));
+        const sc = (0.55 + 0.45 * k) * dpr;
+        ctx.setTransform(sc, 0, 0, sc, s[0] * dpr, s[1] * dpr);
+        ctx.globalAlpha = p.land ? 0.25 + 0.65 * k : 0.05 + 0.1 * k;
+        ctx.fillText(p.ch, 0, 0);
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
     };
@@ -112,7 +123,7 @@ export default function CodeEarth({ color = "#3CF08A", points = 4200, speed = 0.
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
     };
-  }, [color, points, speed, tilt, size]);
+  }, [color, points, speed, tilt, size, glyphSize]);
 
   return <canvas ref={ref} style={{ display: "block", width: "100%", height: "100%", touchAction: "none", ...style }} />;
 }

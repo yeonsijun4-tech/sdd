@@ -64,6 +64,10 @@ check("Redo Delivery after user signs up → granted", redo.status === 200 && sq
 const reser = JSON.stringify(base, null, 2);
 check("signature over re-serialized JSON also accepted", (await send(null, { raw: reser, sig: await hmacHex(SECRET, JSON.stringify(JSON.parse(reser))) })).status === 200);
 
+const noEmail = await send(variant((b) => { b.data.item.id = 8001; delete b.data.invoice.email; b.data.invoice.custom_fields = { user_id: "nobody" }; }));
+check("license with unknown user_id and no email → 422, not 500", noEmail.status === 422 && noEmail.body === "user_not_found", noEmail);
+const byId = await send(variant((b) => { b.data.item.id = 8002; delete b.data.invoice.email; }));
+check("license by user_id only uses the member's email", byId.status === 200 && sqlite.prepare("SELECT email FROM licenses WHERE order_key = '90001:8002'").get()?.email === "buyer@example.com", byId);
 console.log = silence; console.error = silenceErr;
 for (const r of results) console.log(r[0], r[1], r[0] === "FAIL" ? JSON.stringify(r[2]) : "");
 console.log(results.filter((r) => r[0] === "PASS").length + "/" + results.length + " passed");

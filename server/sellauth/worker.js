@@ -146,9 +146,11 @@ async function findUser(db, f) {
 async function grant(db, orderKey, f, product, user) {
   const now = Date.now(), stmts = [], lines = [];
   if (product.kind === "license") {
+    const owner = f.email || (user && user.email);
+    if (!owner) throw new DeliveryError(422, "user_not_found", `user_id=${f.userId}`);
     for (let i = 0; i < f.quantity; i++) {
       const key = makeKey(product.prefix || "LIVE");
-      stmts.push(db.prepare("INSERT INTO licenses (license_key, sku, email, user_id, invoice_id, order_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(key, product.sku, f.email || (user && user.email), user ? user.id : null, String(f.invoiceId), orderKey, now));
+      stmts.push(db.prepare("INSERT INTO licenses (license_key, sku, email, user_id, invoice_id, order_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(key, product.sku, owner, user ? user.id : null, String(f.invoiceId), orderKey, now));
       lines.push(key);
     }
   } else {

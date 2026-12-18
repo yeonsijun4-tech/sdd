@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050607">
+  <meta name="theme-color" content="#04060b">
   <title>voltheme by csrift</title>
   <meta name="description" content="Glass themes for Discord and Spotify on Windows. Pick one, make your own from a photo, apply it in a click.">
   <meta property="og:title" content="voltheme by csrift">
@@ -17,8 +17,7 @@
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <div class="eyes" id="eyes" aria-hidden="true"><i></i><i></i></div>
+  <canvas id="tree" aria-hidden="true"></canvas>
 
   <header class="bar">
     <a class="mark" href="#top" aria-label="voltheme home">
@@ -35,24 +34,23 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="frame">
-        <i class="rule top"></i>
+      <div class="hero-copy">
         <h1 id="hero-title" class="word">
           <svg class="v" viewBox="0 0 60 56" aria-hidden="true"><defs><clipPath id="hl2"><polygon points="72,2 24,30 38,30 -8,58 -8,-8 72,-8"/></clipPath><clipPath id="hr2"><polygon points="72,2 24,30 38,30 -8,58 -8,70 72,70"/></clipPath></defs><g class="l" clip-path="url(#hl2)"><polygon points="0,0 14.5,0 30,41 45.5,0 60,0 37.5,56 22.5,56"/></g><g class="r" clip-path="url(#hr2)"><polygon points="0,0 14.5,0 30,41 45.5,0 60,0 37.5,56 22.5,56"/></g></svg><span class="sr">v</span>oltheme
           <small>by csrift</small>
         </h1>
-        <i class="rule bottom"></i>
-      </div>
-      <p class="lead">Glass themes for Discord and Spotify on Windows. Pick one, make your own from a photo, and apply it in a click.</p>
-      <div class="cta">
-        <a class="btn primary" href="#download">Download for Windows</a>
-        <a class="btn ghost" href="#discord">See it in action</a>
+        <p class="greet">Merry Christmas</p>
+        <p class="lead">Glass themes for Discord and Spotify on Windows. Pick one, make your own from a photo, and apply it in a click.</p>
+        <div class="cta">
+          <a class="btn primary" href="#download">Download for Windows</a>
+          <a class="btn ghost" href="#discord">See it in action</a>
+        </div>
       </div>
       <p class="scroll-hint" aria-hidden="true">Scroll</p>
     </section>
 
     <section class="act" id="discord" aria-labelledby="t-discord">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <div class="copy">
         <h2 id="t-discord"><img src="assets/discord.png" alt="" width="34" height="34">Discord, in glass</h2>
         <p>See-through panels over your desktop, colors you choose, and live reload while you edit. Connect once and voltheme finds Discord, its process and its PID for you.</p>
@@ -65,7 +63,7 @@
     </section>
 
     <section class="act flip" id="spotify" aria-labelledby="t-spotify">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <div class="copy">
         <h2 id="t-spotify"><img src="assets/spotify.png" alt="" width="34" height="34">Spotify, see-through <span class="beta">Beta</span></h2>
         <p>Spotify's background turns clear so your desktop shows behind the music. Panels, cards and the player all follow your colors.</p>
@@ -78,7 +76,7 @@
     </section>
 
     <section class="act" id="photo" aria-labelledby="t-photo">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <div class="copy">
         <h2 id="t-photo">Drop a photo. Get a theme.</h2>
         <p>Drag any picture into voltheme and it becomes the background of a new theme, softly blurred behind the glass. Dim it, tune the colors, save.</p>
@@ -101,7 +99,7 @@
     </section>
 
     <section class="act flip" id="fix" aria-labelledby="t-fix">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <div class="copy">
         <h2 id="t-fix">Fix, one button</h2>
         <p>Apps update. voltheme checks each one against the version it was tested with, offers the official download when you need it, and puts your theme back if an update wiped it.</p>
@@ -110,7 +108,7 @@
     </section>
 
     <section class="act" id="search" aria-labelledby="t-search">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <div class="copy">
         <h2 id="t-search">Everything is <kbd>Ctrl K</kbd> away</h2>
         <p>Type “glass spo” and press Enter. Open apps, run Fix, or apply any theme without touching the mouse.</p>
@@ -119,7 +117,7 @@
     </section>
 
     <section class="download" id="download" aria-labelledby="t-dl">
-      <i class="strike-line" aria-hidden="true"></i>
+      <i class="hairline" aria-hidden="true"></i>
       <h2 id="t-dl">Get voltheme</h2>
       <p>A small setup (under 1 MB) that downloads and installs voltheme. Windows 10 or 11, 64-bit. No administrator rights needed.</p>
       <a class="btn primary big" href="download/voltheme-setup.exe" download>Download voltheme</a>
@@ -132,6 +130,7 @@
     <a href="#top">Back to top</a>
   </footer>
 
+  <script src="assets/tree.js"></script>
   <script src="assets/site.js"></script>
 </body>
 </html>

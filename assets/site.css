@@ -127,3 +127,7 @@ kbd { white-space: nowrap; font: 600 0.62em/1 var(--body); padding: 0.32em 0.5em
   .js .word, .js .greet, .js .lead, .js .cta, .js .scroll-hint, .js .bar, .js .act .copy, .js .act .shot, .js .download > * { opacity: 1 !important; transform: none !important; filter: none !important; }
   .hairline { transform: none !important; }
 }
+
+/* the v is whole: draw one shape so no seam shows */
+.v .r { display: none; }
+.v .l { clip-path: none; }

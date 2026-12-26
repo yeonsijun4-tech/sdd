@@ -31,6 +31,8 @@ jobs:
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/AppShelf.app out/Payload/
           cd out && zip -qry AppShelf.ipa Payload && ls -la AppShelf.ipa
+          plutil -p Payload/AppShelf.app/Info.plist | grep -E 'Bundle(Identifier|DisplayName|ShortVersion)|MinimumOS|Bonjour|Usage|Arbitrary'
+          python3 ../../ci/print_files.py AppShelf.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: AppShelf-ipa
@@ -56,6 +58,15 @@ jobs:
           (cd windows && go build -o "$RUNNER_TEMP/shelf" .)
           python3 ci/serve.py "$RUNNER_TEMP/shelf" "$RUNNER_TEMP/env" --https
           set -a; . "$RUNNER_TEMP/env"; set +a
+          echo "--- 이 Mac에서 보이는 앱 선반"
+          (dns-sd -B _appshelf._tcp local. > "$RUNNER_TEMP/browse.txt" 2>&1 & P=$!; sleep 6; kill $P) || true
+          cat "$RUNNER_TEMP/browse.txt"
+          if ! grep -q ' Add ' "$RUNNER_TEMP/browse.txt"; then
+            echo "직접 만든 알림이 같은 Mac에서는 보이지 않아, 시험용으로 Mac의 기능을 써서 알린다"
+            HOST=${TEST_RUNNER_APPSHELF_ADDR%:*}; PORT=${TEST_RUNNER_APPSHELF_ADDR#*:}
+            nohup dns-sd -R "ci" _appshelf._tcp local. "$PORT" id=ci0123456789 name=CI-PC "ip=$HOST" "port=$PORT" > "$RUNNER_TEMP/reg.txt" 2>&1 &
+            sleep 2; cat "$RUNNER_TEMP/reg.txt"
+          fi
           DEV=$(xcrun simctl list devices available -j | python3 -c "
           import json,sys
           d=json.load(sys.stdin)['devices']
@@ -76,6 +87,9 @@ jobs:
               for a in t['attachments']:
                   shutil.copy('shots/' + a['exportedFileName'], 'screens/' + a['suggestedHumanReadableName'])
           PY
+          mkdir -p small
+          for f in screens/*.png; do sips -s format jpeg -s formatOptions 55 -Z 1200 "$f" --out "small/$(basename "$f" .png).jpg" > /dev/null; done
+          python3 ../ci/print_files.py small/*.jpg
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -103,7 +117,9 @@ jobs:
           path: windows/AppShelf.exe
       - name: 창 띄워 보기
         shell: pwsh
-        run: ./ci/window.ps1
+        run: |
+          ./ci/window.ps1
+          python ci/print_files.py screens/window.png windows/AppShelf.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:

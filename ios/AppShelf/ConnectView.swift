@@ -194,7 +194,7 @@ struct AddressSheet: View {
                 ShelfEdge()
             }
             if let error { Text(error).font(.subheadline.weight(.semibold)).foregroundColor(Theme.warn) }
-            Button("다음", action: next).buttonStyle(FilledButton()).disabled(text.isEmpty).accessibilityIdentifier("next")
+            Button("다음", action: next).buttonStyle(FilledButton()).disabled(text.isEmpty).accessibilityIdentifier("address-next")
             Spacer(minLength: 0)
         }
         .padding(24)

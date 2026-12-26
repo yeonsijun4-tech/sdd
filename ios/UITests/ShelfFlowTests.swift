@@ -23,8 +23,10 @@ final class ShelfFlowTests: XCTestCase {
         app.launch()
         let found = app.buttons["found"].firstMatch
         if byDiscovery {
-            XCTAssertTrue(found.waitForExistence(timeout: 20), "같은 네트워크의 PC를 찾지 못함")
+            let ok = found.waitForExistence(timeout: 20)
             shot("1-connect")
+            XCTAssertTrue(ok, "같은 네트워크의 PC를 찾지 못함")
+            guard ok else { throw XCTSkip("찾지 못해 이어서 시험하지 않음") }
             found.tap()
         } else {
             app.buttons["manual"].tap()
@@ -32,7 +34,7 @@ final class ShelfFlowTests: XCTestCase {
             XCTAssertTrue(f.waitForExistence(timeout: 5))
             f.typeText(addr)
             shot("1-address")
-            app.buttons["next"].tap()
+            app.buttons["address-next"].tap()
         }
         let code = app.textFields["code"]
         XCTAssertTrue(code.waitForExistence(timeout: 5))

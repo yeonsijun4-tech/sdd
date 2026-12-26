@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>앱 선반</title>
+<meta name="color-scheme" content="light dark">
+<style>
+@font-face { font-family: SUIT; src: url(/suit.woff2) format("woff2"); font-weight: 100 900; }
+:root {
+  --wall: #fbfdfc; --panel: #d3e7de; --ink: #12241e; --soft: #4c625a; --edge: #1e5b4a;
+  --on-edge: #fff; --line: #b9d2c7; --tag: #ffd23f; --warn: #8a4b00; --press: #17483a; --field: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --wall: #0f1c18; --panel: #183029; --ink: #e4f1eb; --soft: #a0b8ae; --edge: #74c4a8;
+    --on-edge: #0c211a; --line: #2f4c42; --warn: #ffbf6b; --press: #93d6bf; --field: #12241e; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { font: 400 14px/1.55 SUIT, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--wall);
+  display: grid; grid-template-columns: 304px minmax(0, 1fr); word-break: keep-all; overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+
+.btn { border: 0; border-radius: 6px; padding: 8px 14px; background: var(--edge); color: var(--on-edge); font-weight: 650; }
+.btn:hover { background: var(--press); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.quiet { background: transparent; color: var(--edge); box-shadow: inset 0 0 0 1.5px var(--edge); }
+.btn.quiet:hover { background: color-mix(in srgb, var(--edge) 12%, transparent); }
+.text { border: 0; background: none; padding: 4px 0; color: var(--edge); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 왼쪽: 연결 */
+.connect { background: var(--panel); padding: 22px 24px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.connect h1 { font-size: 19px; line-height: 1.35; font-weight: 750; letter-spacing: -.01em; }
+.qr { background: #fff; color: #12241e; padding: 14px; border-radius: 4px; }
+.connect .qr { width: 204px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.manual { display: grid; gap: 6px; }
+.addr { font-weight: 700; font-size: 16px; -webkit-user-select: text; user-select: text; font-variant-numeric: tabular-nums; }
+/* 접속 코드는 선반에 거는 가격표처럼 */
+.tag { justify-self: start; background: var(--tag); color: #12241e; padding: 7px 16px 7px 30px; position: relative;
+  font-size: 22px; line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em;
+  clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); -webkit-user-select: text; user-select: text; }
+.tag::before { content: ""; position: absolute; left: 13px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--panel); }
+.codeline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.part { border-top: 1.5px solid var(--line); padding-top: 12px; }
+.devices { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.devices li { display: flex; align-items: center; gap: 8px; }
+.devices i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--soft); flex: none; }
+.devices .on i { border-color: var(--edge); background: var(--edge); }
+.devices span { color: var(--soft); margin-left: auto; }
+.small { font-size: 13px; color: var(--soft); }
+.toggle { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 0; font-weight: 700; text-align: left; }
+.toggle b { flex: 1; font-weight: 700; }
+.toggle i { width: 38px; height: 22px; border-radius: 11px; background: var(--soft); position: relative; flex: none; transition: background .15s; }
+.toggle i::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.toggle[aria-checked=true] i { background: var(--edge); }
+.toggle[aria-checked=true] i::after { transform: translateX(16px); }
+select { font: inherit; color: inherit; background: var(--field); border: 1.5px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 100%; }
+
+/* 오른쪽: 선반 */
+main { overflow: auto; padding: 22px 32px 48px; display: flex; flex-direction: column; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; }
+.shelf { list-style: none; margin: 0; padding: 0; }
+.shelf > li { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; column-gap: 18px; align-items: end;
+  padding-top: 22px; border-bottom: 5px solid var(--edge); }
+.icon { width: 60px; height: 60px; border-radius: 13px 13px 3px 3px; display: grid; place-items: center; overflow: hidden;
+  font-size: 26px; font-weight: 800; color: #12241e; }
+.icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.what { padding-bottom: 9px; align-self: center; }
+.name { font-size: 17px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; }
+.name input { width: 100%; font-weight: 700; border: 0; border-bottom: 2px solid var(--edge); background: none; padding: 0; outline: none; -webkit-user-select: text; user-select: text; }
+.problem { color: var(--warn); font-weight: 600; font-size: 13px; }
+.acts { display: flex; gap: 6px; align-self: center; padding-bottom: 6px; position: relative; }
+.acts .btn { padding: 6px 12px; }
+.menu { position: absolute; right: 0; top: 100%; z-index: 5; background: var(--field); border: 1.5px solid var(--edge); border-radius: 6px; padding: 4px; display: grid; min-width: 148px; }
+.menu button { border: 0; background: none; text-align: left; padding: 7px 10px; border-radius: 4px; }
+.menu button:hover, .menu button:focus-visible { background: var(--panel); }
+
+.empty { margin: auto; max-width: 440px; text-align: left; padding: 32px 0; }
+.empty h2 { font-size: 26px; line-height: 1.3; font-weight: 780; letter-spacing: -.02em; margin-bottom: 12px; }
+.empty dl { margin: 22px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+.empty dt { font-weight: 700; }
+.empty dd { margin: 0; color: var(--soft); }
+
+.drop { position: fixed; inset: 10px; z-index: 20; border: 4px dashed var(--edge); border-radius: 10px; background: color-mix(in srgb, var(--wall) 90%, transparent);
+  display: grid; place-items: center; font-size: 24px; font-weight: 780; pointer-events: none; }
+.toast { position: fixed; left: 328px; right: 24px; bottom: 20px; z-index: 30; display: flex; justify-content: center; pointer-events: none; }
+.toast p { background: var(--ink); color: var(--wall); padding: 10px 16px; border-radius: 6px; max-width: 560px; font-weight: 600; }
+
+dialog { border: 0; border-top: 6px solid var(--edge); border-radius: 0 0 10px 10px; background: var(--wall); color: inherit; padding: 24px; width: min(440px, 90vw); }
+dialog::backdrop { background: rgb(8 24 18 / .5); }
+dialog h2 { font-size: 19px; font-weight: 750; margin-bottom: 10px; }
+dialog p + p { margin-top: 8px; }
+dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+dialog .field { width: 100%; padding: 9px 12px; border: 1.5px solid var(--edge); border-radius: 6px; background: var(--field); margin-top: 14px; -webkit-user-select: text; user-select: text; }
+dialog .qr { width: 260px; margin: 6px auto 14px; border: 1.5px solid var(--line); }
+dialog ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.err { color: var(--warn); font-weight: 600; margin-top: 8px; min-height: 1.5em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<aside class="connect" aria-label="iPhone 연결">
+  <h1 id="lead">iPhone 카메라로 찍으세요</h1>
+  <div class="qr" id="qr"></div>
+  <div class="manual" id="manual">
+    <p class="small">Safari에 주소와 코드를 직접 넣어도 됩니다.</p>
+    <p class="addr" id="addr"></p>
+    <div class="codeline"><p class="tag" id="pin"></p><button class="text" id="newcode">새 코드</button></div>
+  </div>
+  <label class="small" id="ipbox" hidden>연결할 네트워크<select id="ip"></select></label>
+  <div class="part"><ul class="devices" id="devices"></ul></div>
+  <div class="part">
+    <button class="toggle" id="https" role="switch" aria-checked="false"><b>보안 연결</b><i></i></button>
+    <p class="small" id="httpsnote" style="margin-top:6px"></p>
+  </div>
+  <button class="text" id="help" style="align-self:start">연결이 안 되나요?</button>
+</aside>
+
+<main>
+  <div class="bar">
+    <button class="btn" data-pick="folder">폴더 올리기</button>
+    <button class="btn" data-pick="file">파일 올리기</button>
+    <button class="btn quiet" id="live">개발 서버 연결</button>
+  </div>
+  <ul class="shelf" id="shelf"></ul>
+  <section class="empty" id="empty" hidden>
+    <h2>만든 앱을 여기에 끌어다 놓으세요</h2>
+    <p>올리는 즉시 연결된 iPhone 화면에 나타납니다.</p>
+    <dl>
+      <dt>웹앱</dt><dd>빌드한 폴더, HTML 파일, zip. iPhone에서 설치 없이 바로 열립니다.</dd>
+      <dt>개발 서버</dt><dd>localhost에서 돌고 있는 화면을 그대로 봅니다.</dd>
+      <dt>.ipa</dt><dd>기기가 등록된 Ad Hoc 서명 앱을 iPhone에 설치합니다.</dd>
+      <dt>그 밖의 파일</dt><dd>apk, exe 등을 내려받게 합니다.</dd>
+    </dl>
+  </section>
+</main>
+
+<div class="drop" id="drop" hidden>놓으면 선반에 올라갑니다</div>
+<div class="toast" role="status" aria-live="polite"><p id="toast" hidden></p></div>
+
+<dialog id="dqr"><h2 id="dqrname"></h2><p class="small">이 앱으로 바로 가는 QR 코드입니다.</p><div class="qr" id="dqrimg"></div>
+  <div class="foot"><button class="btn quiet" id="copy">주소 복사</button><button class="btn" data-close>닫기</button></div></dialog>
+<dialog id="dlive"><form id="liveform"><h2>개발 서버 연결</h2><p>이 PC에서 실행 중인 주소나 포트 번호를 넣어 주세요. 코드를 고치면 iPhone에도 바로 반영됩니다.</p>
+  <input class="field" id="liveurl" placeholder="http://localhost:5173" autocomplete="off" spellcheck="false"><p class="err" id="liveerr"></p>
+  <div class="foot"><button type="button" class="btn quiet" data-close>취소</button><button class="btn">연결</button></div></form></dialog>
+<dialog id="dcode"><h2>새 코드를 만들까요?</h2><p>지금 연결된 기기가 모두 끊기고, 새 QR 코드나 새 코드로 다시 들어와야 합니다.</p>
+  <div class="foot"><button class="btn quiet" data-close>취소</button><button class="btn" id="docode">새 코드 만들기</button></div></dialog>
+<dialog id="dhelp"><h2>연결이 안 될 때</h2><ol>
+  <li>iPhone과 PC가 같은 Wi-Fi(공유기)에 있는지 확인하세요. 손님용 Wi-Fi는 기기끼리 연결을 막는 경우가 많습니다.</li>
+  <li>윈도우 방화벽에서 AppShelf를 허용하세요. 처음 실행할 때 뜬 창에서 취소를 눌렀다면 목록에서 직접 켜야 합니다.
+    <br><button class="text" id="fw">방화벽 허용 목록 열기</button></li>
+  <li>윈도우의 Wi-Fi 속성에서 네트워크 종류를 개인으로 바꾸세요. 공용이면 방화벽이 막을 수 있습니다.</li>
+  <li>iPhone에서 VPN이나 비공개 릴레이를 잠시 꺼 보세요.</li></ol>
+  <div class="foot"><button class="btn" data-close>닫기</button></div></dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const api = async (cmd, body = {}) => {
+  const r = await fetch("/api/" + cmd, { method: "POST", headers: { "X-AppShelf": "1", ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }) }, body: body instanceof FormData ? body : JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.text()).trim());
+  return r.json();
+};
+let toastTimer;
+const toast = (msg, long) => { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, long ? 9000 : 3500); };
+const run = async f => { try { return await f(); } catch (e) { toast(e.message || "작업을 마치지 못했습니다.", true); } finally { refresh(); } };
+
+const tints = ["#ffd23f", "#8fd3bd", "#f6a6b2", "#a9c7f5", "#f3b27a", "#c9b8ef"];
+const tint = s => tints[[...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % tints.length];
+function icon(a) {
+  const box = el("div", { className: "icon" });
+  box.style.background = tint(a.id);
+  const letter = () => box.replaceChildren([...a.name.trim()][0]?.toUpperCase() || "?");
+  if (a.icon) { const im = el("img", { src: "/icon/" + a.id, alt: "" }); im.onload = () => box.style.background = "none"; im.onerror = letter; box.append(im); } else letter();
+  return box;
+}
+
+let editing = false, lastApps = "";
+function row(a) {
+  const name = el("div", { className: "name", textContent: a.name });
+  const what = el("div", { className: "what" }, name, el("div", { className: "small", textContent: a.detail }));
+  if (a.problem) what.append(el("div", { className: "problem", textContent: a.problem }));
+  const rename = () => {
+    editing = true;
+    const inp = el("input", { value: a.name, maxLength: 60 });
+    inp.setAttribute("aria-label", "이름");
+    name.replaceChildren(inp); inp.focus(); inp.select();
+    const done = save => { if (!editing) return; editing = false; lastApps = ""; const v = inp.value.trim(); if (save && v && v !== a.name) run(() => api("rename", { id: a.id, name: v })); else refresh(); };
+    inp.onkeydown = e => { if (e.isComposing) return; if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); };
+    inp.onblur = () => done(true);
+  };
+  const menu = el("div", { className: "menu", hidden: true });
+  const item = (t, f) => { const b = el("button", { type: "button", textContent: t }); b.onclick = () => { menu.hidden = true; f(); }; menu.append(b); };
+  item("이름 바꾸기", rename);
+  if (a.kind !== "live") item("원본 위치 열기", () => run(() => api("reveal", { id: a.id })));
+  item("선반에서 내리기", () => run(async () => { await api("remove", { id: a.id }); toast(`‘${a.name}’ 앱을 내렸습니다. 원본 파일은 그대로 있습니다.`); }));
+  const more = el("button", { className: "btn quiet", type: "button", textContent: "더 보기" });
+  more.setAttribute("aria-haspopup", "menu");
+  more.onclick = e => { e.stopPropagation(); const h = menu.hidden; closeMenus(); menu.hidden = !h; if (h) menu.firstChild.focus(); };
+  const acts = el("div", { className: "acts" });
+  if (!a.missing) {
+    const q = el("button", { className: "btn quiet", type: "button", textContent: "QR" }); q.onclick = () => showQR(a); acts.append(q);
+    if (a.kind === "web" || a.kind === "live") { const o = el("button", { className: "btn quiet", type: "button", textContent: "PC에서 열기" }); o.onclick = () => run(() => api("open", { id: a.id })); acts.append(o); }
+  }
+  acts.append(more, menu);
+  return el("li", {}, icon(a), what, acts);
+}
+const closeMenus = () => document.querySelectorAll(".menu").forEach(m => m.hidden = true);
+addEventListener("click", closeMenus);
+addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
+
+let link = "";
+const showQR = a => run(async () => {
+  const r = await fetch("/api/link/" + a.id); if (!r.ok) throw new Error((await r.text()).trim());
+  const j = await r.json(); link = j.url; $("dqrname").textContent = a.name; $("dqrimg").innerHTML = j.qr; $("dqr").showModal();
+});
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(link); toast("주소를 복사했습니다."); } catch { toast(link, true); } };
+
+let lastQR = "", lastIPs = "", state;
+async function refresh() {
+  let s; try { const r = await fetch("/api/state"); if (!r.ok) return; s = await r.json(); } catch { return; }
+  state = s;
+  const on = !!s.url;
+  $("lead").textContent = on ? "iPhone 카메라로 찍으세요" : "네트워크에 연결되어 있지 않습니다. Wi-Fi를 켜면 QR 코드가 나타납니다";
+  $("qr").hidden = $("manual").hidden = !on;
+  if (s.qr !== lastQR) { lastQR = s.qr; $("qr").innerHTML = s.qr || ""; }
+  $("addr").textContent = s.url || "";
+  $("pin").textContent = s.pin.slice(0, 3) + " " + s.pin.slice(3);
+  const ips = JSON.stringify([s.addrs, s.ip]);
+  if (ips !== lastIPs) { lastIPs = ips; $("ipbox").hidden = (s.addrs || []).length < 2;
+    $("ip").replaceChildren(...(s.addrs || []).map(n => el("option", { value: n.ip, textContent: `${n.name} (${n.ip})`, selected: n.ip === s.ip }))); }
+  const now = new Date(s.now);
+  $("devices").replaceChildren(...(s.devices.length ? s.devices.map(d => {
+    const sec = (now - new Date(d.last)) / 1000, live = sec < 20;
+    return el("li", { className: live ? "on" : "" }, el("i"), d.label, el("span", { textContent: live ? "연결됨" : sec < 90 ? "방금 전" : Math.round(sec / 60) + "분 전" }));
+  }) : [el("li", { className: "small", textContent: "아직 연결된 기기가 없습니다" })]));
+  $("https").setAttribute("aria-checked", s.https);
+  $("httpsnote").textContent = s.httpsBlocked ? "지금 네트워크는 PC에 공인 IP를 주고 있어 보안 연결을 쓸 수 없습니다. 공유기 Wi-Fi에 연결해 주세요."
+    : s.https
+    ? "iPhone에서 인증서를 한 번 설치해야 합니다. 선반 화면 아래의 ‘보안 연결 준비’를 따라 하세요."
+    : ".ipa 설치나 카메라, 센서, 오프라인 저장을 쓰는 웹앱에 필요합니다.";
+  const key = JSON.stringify(s.apps);
+  if (key !== lastApps && !editing) { lastApps = key; $("shelf").replaceChildren(...s.apps.map(row)); $("empty").hidden = s.apps.length > 0; }
+}
+
+const report = r => {
+  if (r.error) toast(r.error, true);
+  else if (r.notes?.length) toast(r.notes[0], true);
+  else if (r.added.length) toast(r.added.length === 1 ? `‘${r.added[0]}’ 앱을 올렸습니다.` : `${r.added.length}개를 올렸습니다.`);
+};
+document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => run(async () => report(await api("pick", { folder: b.dataset.pick === "folder" }))));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("live").onclick = () => { $("liveerr").textContent = ""; $("dlive").showModal(); $("liveurl").select(); };
+$("liveform").onsubmit = async e => {
+  e.preventDefault(); $("liveerr").textContent = "";
+  try { const r = await api("live", { url: $("liveurl").value }); $("dlive").close(); $("liveurl").value = ""; report(r); } catch (x) { $("liveerr").textContent = x.message; }
+  refresh();
+};
+$("https").onclick = () => run(() => api("https", { on: !state.https }));
+$("ip").onchange = () => run(() => api("ip", { ip: $("ip").value }));
+$("newcode").onclick = () => $("dcode").showModal();
+$("docode").onclick = () => run(async () => { $("dcode").close(); await api("newcode"); toast("새 코드를 만들었습니다."); });
+$("help").onclick = () => $("dhelp").showModal();
+$("fw").onclick = () => run(() => api("firewall"));
+
+/* 끌어다 놓기 */
+let depth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragenter", e => { if (hasFiles(e)) { depth++; $("drop").hidden = false; } });
+addEventListener("dragleave", e => { if (hasFiles(e) && --depth <= 0) { depth = 0; $("drop").hidden = true; } });
+addEventListener("dragover", e => e.preventDefault());
+const walk = async (entry, prefix, out) => {
+  if (entry.isFile) { out.push([prefix + entry.name, await new Promise((ok, no) => entry.file(ok, no))]); return; }
+  if (entry.name === "node_modules" || entry.name === ".git") return;
+  const rd = entry.createReader();
+  for (;;) { const part = await new Promise((ok, no) => rd.readEntries(ok, no)); if (!part.length) break; for (const e of part) await walk(e, prefix + entry.name + "/", out); }
+};
+addEventListener("drop", e => {
+  e.preventDefault(); depth = 0; $("drop").hidden = true;
+  const entries = [...e.dataTransfer.items].filter(i => i.kind === "file").map(i => i.webkitGetAsEntry?.() || i.getAsFile()).filter(Boolean);
+  if (!entries.length) return;
+  run(async () => {
+    toast("올리는 중입니다", true);
+    const all = { added: [], notes: [], error: "" };
+    for (const en of entries) {
+      const files = []; if (en instanceof File) files.push([en.name, en]); else await walk(en, "", files);
+      const fd = new FormData(); fd.append("top", en.name);
+      for (const [p, f] of files) { fd.append("path", p); fd.append("file", f, "f"); }
+      const r = await api("upload", fd);
+      all.added.push(...r.added); all.notes.push(...(r.notes || [])); all.error ||= r.error || "";
+    }
+    report(all);
+  });
+});
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

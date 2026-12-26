@@ -1,0 +1,111 @@
+name: 빌드
+
+on:
+  push:
+    branches: [appshelf]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: iPhone 앱 (.ipa)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 프로젝트 만들기
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: 빌드 (서명 없음)
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project AppShelf.xcodeproj -scheme AppShelf -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E 'error:|warning: .*swift|BUILD|\*\*' || true
+          grep -q 'BUILD SUCCEEDED' build.log || { grep -B2 -A6 'error:' build.log; exit 1; }
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/AppShelf.app out/Payload/
+          cd out && zip -qry AppShelf.ipa Payload && ls -la AppShelf.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppShelf-ipa
+          path: ios/out/AppShelf.ipa
+
+  iphone-test:
+    name: iPhone 시뮬레이터 시험
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode 프로젝트 만들기
+        run: |
+          command -v xcodegen || brew install xcodegen
+          cd ios && xcodegen generate
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: 시뮬레이터에서 시험
+        run: |
+          set -o pipefail
+          (cd windows && go build -o "$RUNNER_TEMP/shelf" .)
+          python3 ci/serve.py "$RUNNER_TEMP/shelf" "$RUNNER_TEMP/env" --https
+          set -a; . "$RUNNER_TEMP/env"; set +a
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          best=[(k,x) for k in sorted(d, key=lambda k:[int(n) for n in k.split('iOS-')[-1].split('-')] if 'iOS-' in k else [0]) if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']]
+          print(best[-1][1]['udid']); print(best[-1][0], best[-1][1]['name'], file=sys.stderr)")
+          cd ios
+          xcodebuild -project AppShelf.xcodeproj -scheme AppShelf -destination "id=$DEV" -derivedDataPath build-sim \
+            -resultBundlePath result.xcresult test | tee test.log | grep -E 'error:|STATUS:|MENU:|Test Case|\*\*'
+      - name: 화면 모으기
+        if: always()
+        run: |
+          cd ios
+          xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+          python3 - <<'PY'
+          import json, os, shutil
+          os.makedirs('screens', exist_ok=True)
+          for t in json.load(open('shots/manifest.json')):
+              for a in t['attachments']:
+                  shutil.copy('shots/' + a['exportedFileName'], 'screens/' + a['suggestedHumanReadableName'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screens
+          path: |
+            ios/screens
+            ios/test.log
+
+  exe:
+    name: 윈도우 앱 (.exe)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: 빌드
+        working-directory: windows
+        run: go build -trimpath -ldflags "-s -w -H windowsgui" -o AppShelf.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppShelf-exe
+          path: windows/AppShelf.exe
+      - name: 창 띄워 보기
+        shell: pwsh
+        run: ./ci/window.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screens
+          path: screens

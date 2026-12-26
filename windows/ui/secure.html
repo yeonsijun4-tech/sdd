@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#d3e7de" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#183029" media="(prefers-color-scheme: dark)"><meta name="format-detection" content="telephone=no"><link rel="apple-touch-icon" href="/__shelf/icon.png"><link rel="icon" href="/__shelf/icon.png"><link rel="stylesheet" href="/__shelf/base.css">
+<title>보안 연결 준비</title>
+<style>
+h1 { font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; margin: 14px 0 8px; }
+ol { list-style: none; counter-reset: n; margin: 26px 0; padding: 0; }
+ol li { counter-increment: n; position: relative; padding: 0 0 22px 46px; }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 30px; height: 30px; background: var(--edge); color: var(--on-edge); font-weight: 800; display: grid; place-items: center; border-radius: 4px; }
+ol h2 { font-size: 18px; font-weight: 750; line-height: 30px; }
+ol .btn { margin-top: 10px; }
+.state { border-bottom: 6px solid var(--edge); background: var(--panel); padding: 16px; font-weight: 650; }
+.state .btn { margin-top: 10px; }
+.tail { margin-top: 22px; font-size: 14px; }
+</style>
+</head>
+<body><div class="wrap">
+<a href="/">선반으로 돌아가기</a>
+<h1>보안 연결 준비</h1>
+<p class="soft">이 iPhone에서 한 번만 하면 됩니다.</p>
+<ol>
+  <li><h2>인증서 받기</h2><p>버튼을 누르고 ‘허용’을 선택하세요.</p><a class="btn" href="/appshelf.cer">인증서 받기</a></li>
+  <li><h2>프로파일 설치</h2><p>설정 앱을 열면 위쪽에 ‘프로파일이 다운로드됨’이 보입니다. 누른 뒤 ‘설치’를 선택하세요. 보이지 않으면 일반, ‘VPN 및 기기 관리’에 있습니다.</p></li>
+  <li><h2>신뢰 켜기</h2><p>설정, 일반, 정보를 차례로 열고 맨 아래 ‘인증서 신뢰 설정’에서 이름이 AppShelf로 시작하는 항목을 켜세요.</p></li>
+</ol>
+<div class="state" role="status"><p id="msg">확인하는 중입니다</p><a class="btn" id="go" href="/" hidden>보안 연결로 선반 열기</a></div>
+<p class="tail soft">이 인증서는 PC에서 직접 만든 것으로, 공유기 안쪽 주소에만 쓸 수 있게 제한되어 있습니다. 더 쓰지 않으면 설정, 일반, ‘VPN 및 기기 관리’에서 지우세요.</p>
+</div>
+<script>
+"use strict";
+const to = "https://" + location.host, msg = document.getElementById("msg"), go = document.getElementById("go");
+let done = false;
+async function check() {
+  if (done) return;
+  try {
+    if (location.protocol !== "https:") { const r = await fetch(to + "/__shelf/ping", { mode: "cors", cache: "no-store" }); if (!r.ok) throw 0; }
+    done = true; msg.textContent = "보안 연결이 준비됐습니다."; go.href = to + "/"; go.hidden = false;
+  } catch { msg.textContent = "아직 준비되지 않았습니다. 세 단계를 마치고 이 화면으로 돌아오면 자동으로 다시 확인합니다."; }
+}
+check(); setInterval(() => { if (!document.hidden) check(); }, 3000);
+</script>
+</body></html>

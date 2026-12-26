@@ -1,0 +1,6 @@
+*.exe
+ios/AppShelf.xcodeproj
+ios/AppShelf/Info.plist
+ios/build*
+ios/out
+.DS_Store

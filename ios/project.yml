@@ -1,0 +1,62 @@
+name: AppShelf
+options:
+  bundleIdPrefix: io.github.yeonsijun4-tech
+  developmentLanguage: ko
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  AppShelf:
+    type: application
+    platform: iOS
+    sources: [AppShelf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yeonsijun4-tech.appshelf
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Edge
+    info:
+      path: AppShelf/Info.plist
+      properties:
+        CFBundleDisplayName: 앱 선반
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: ko
+        CFBundleLocalizations: [ko]
+        UILaunchScreen:
+          UIColorName: Wall
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSBonjourServices: [_appshelf._tcp]
+        NSLocalNetworkUsageDescription: 같은 Wi-Fi에 있는 PC의 앱 선반을 찾고 연결합니다.
+        NSCameraUsageDescription: PC 화면의 QR 코드를 찍거나, 열어 둔 웹앱이 카메라를 쓸 때 필요합니다.
+        NSMicrophoneUsageDescription: 열어 둔 웹앱이 마이크를 쓸 때 필요합니다.
+        NSLocationWhenInUseUsageDescription: 열어 둔 웹앱이 현재 위치를 쓸 때 필요합니다.
+        NSPhotoLibraryAddUsageDescription: 웹앱에서 내려받은 사진을 저장할 때 필요합니다.
+        # 집 안의 PC는 IP 주소와 http로 접속하므로 필요하다. 보안 연결을 켜면 https로 바뀐다.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  AppShelfUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: AppShelf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yeonsijun4-tech.appshelf.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  AppShelf:
+    build:
+      targets:
+        AppShelf: all
+        AppShelfUITests: [test]
+    test:
+      targets: [AppShelfUITests]
